@@ -314,6 +314,70 @@ test("keeps keyboard focus inside dialogs and menus", async ({ page }) => {
   await expect(menuButton).toBeFocused();
 });
 
+test("compares a resume with a job in a modal that fits the screen", async ({ page }) => {
+  await mockCareerTrackApi(page);
+  const saved = {
+    id: "analysis-1", job_id: "job-1", resume_id: "resume-1", resume_name: "Frontend Resume", job_title: "Frontend Developer", company: "Example Company", model: "test", created_at: "2026-12-13T08:00:00Z", score: 72,
+    summary: "Strong on React, TypeScript, and testing. ".repeat(8).trim(),
+    matches: Array.from({ length: 12 }, (_, index) => ({ requirement: `Requirement ${index + 1} with a longer description of what the role needs`, evidence: `Evidence ${index + 1}` })),
+    gaps: ["GraphQL"], suggestions: ["Name the shared components you built."],
+  };
+  let finish = () => {};
+  const waiting = new Promise<void>((resolve) => { finish = resolve; });
+  const headers = { "Access-Control-Allow-Origin": "http://localhost:3000", "Access-Control-Allow-Credentials": "true", "Access-Control-Allow-Headers": "Authorization, Content-Type, X-CSRF-Token" };
+  await page.route("**/jobs/job-1/analyze", async (route) => {
+    if (route.request().method() !== "POST") return route.fallback();
+    await waiting;
+    await route.fulfill({ json: saved, headers });
+  });
+  await signIn(page);
+  await followWorkspaceLink(page, "Jobs");
+  await page.getByRole("button", { name: /Frontend Developer/ }).first().click();
+  await page.getByRole("button", { name: isPhone(page) ? "Compare" : "Compare again", exact: true }).click();
+  const dialog = page.getByRole("dialog", { name: "Resume match" });
+  const expectFits = async () => {
+    await expect.poll(() => dialog.evaluate((element) => {
+      const box = element.getBoundingClientRect();
+      return element.matches(":modal") && box.top >= 0 && box.bottom <= innerHeight && box.left > 0 && box.right < innerWidth && element.scrollWidth <= element.clientWidth;
+    })).toBe(true);
+  };
+
+  await expectFits();
+  await dialog.getByRole("button", { name: "Review text" }).click();
+  await expect(dialog.getByRole("region", { name: "Review what will be sent" })).toBeFocused();
+  await dialog.locator("summary", { hasText: "Skills" }).click();
+  await expect(dialog.getByLabel("Selected skills context")).toHaveValue(/React/);
+  await dialog.locator("summary", { hasText: "Job requirements" }).click();
+  await expect(dialog.getByLabel("Job requirements")).toHaveValue(/accessible web interfaces/);
+  await expect(dialog.getByLabel("Selected skills context")).toBeHidden();
+  await expectFits();
+  await expect(dialog.getByRole("button", { name: "Compare" })).toBeDisabled();
+  await dialog.getByRole("checkbox").check();
+  await dialog.getByRole("button", { name: "Compare" }).click();
+
+  await expect(dialog.getByText("0:01")).toBeVisible();
+  await page.keyboard.press("Escape");
+  await expect(dialog).toBeVisible();
+  await expectFits();
+  finish();
+
+  await expect(dialog.getByRole("region", { name: "Result: 72 out of 100" })).toBeFocused();
+  await expectFits();
+  await expect(dialog.getByRole("button", { name: "Track application" })).toBeInViewport();
+  await expect(dialog.getByText("“Evidence 1”")).toBeHidden();
+  await dialog.getByText(/^Requirement 1 /).click();
+  await expect(dialog.getByText("“Evidence 1”")).toBeVisible();
+
+  await dialog.getByRole("button", { name: "History" }).click();
+  await expectFits();
+  await dialog.getByRole("button", { name: /^Delete the comparison/ }).click();
+  await expect(page.getByRole("alertdialog")).toBeInViewport({ ratio: 1 });
+  await page.keyboard.press("Escape");
+  await expect(page.getByRole("alertdialog")).toBeHidden();
+  await page.keyboard.press("Escape");
+  await expect(dialog).toBeHidden();
+});
+
 test("signs in, loads dashboard data, and confirms logout", async ({ page }) => {
   await mockCareerTrackApi(page);
   await signIn(page);
@@ -351,12 +415,6 @@ test("signs in, loads dashboard data, and confirms logout", async ({ page }) => 
   await page.getByRole("button", { name: "Compare again" }).click();
   const analysisDialog = page.getByRole("dialog", { name: "Resume match" });
   await expect(analysisDialog).toBeVisible();
-  await analysisDialog.getByRole("button", { name: "Review text before sending" }).click();
-  await expect(analysisDialog.getByRole("tab", { name: "Resume" })).toHaveAttribute("aria-selected", "true");
-  await analysisDialog.getByRole("tab", { name: "Skills" }).click();
-  await expect(analysisDialog.getByLabel("Selected skills context")).toHaveValue(/React/);
-  await analysisDialog.getByRole("tab", { name: "Job" }).click();
-  await expect(analysisDialog.getByLabel("Job requirements")).toHaveValue(/accessible web interfaces/);
   await analysisDialog.getByRole("button", { name: "Close analysis" }).click();
   await expect(analysisDialog).toBeHidden();
 

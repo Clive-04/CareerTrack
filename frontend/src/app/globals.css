@@ -925,12 +925,86 @@
     }
   }
 
-  .app-native-dialog[open] { animation: app-panel-enter var(--dur-panel) var(--ease-spring) both; }
+  /* backwards, not both: a lasting transform would trap the fixed delete confirmation inside the dialog */
+  .app-native-dialog[open] { animation: app-panel-enter var(--dur-panel) var(--ease-spring) backwards; }
   .app-native-dialog::backdrop {
     background: rgb(23 22 20 / 42%);
     backdrop-filter: blur(4px);
     animation: app-fade-in var(--dur-expand) ease-out both;
   }
+
+  /* Resume match: one line joins what the job asks to what the resume shows */
+  .app-match-link {
+    display: grid;
+    grid-template-columns: 1fr minmax(3rem, 5.5rem) 1fr;
+    align-items: center;
+    margin-bottom: 1.5rem;
+  }
+
+  .app-match-link b {
+    border: 1px solid var(--rule);
+    border-radius: 14px;
+    background: var(--surface-inset);
+    padding: 0.85rem 0.5rem;
+    font-size: 0.875rem;
+    font-weight: 600;
+  }
+
+  .app-match-link i { height: 2px; overflow: hidden; background: var(--bento-pine-border); }
+
+  .app-match-link i::after {
+    content: "";
+    display: block;
+    width: 40%;
+    height: 100%;
+    background: var(--bento-pine);
+    animation: app-match-run 1.8s ease-in-out infinite alternate;
+  }
+
+  @keyframes app-match-run { to { transform: translateX(150%); } }
+
+  .app-match-list { margin-top: 0.5rem; }
+  .app-match-list li { position: relative; }
+  .app-match-list li + li { border-top: 1px solid var(--rule); }
+
+  .app-match-list li::before {
+    content: "";
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    left: 8px;
+    border-left: 2px solid var(--bento-pine);
+  }
+
+  .app-match-list li::after {
+    content: "";
+    position: absolute;
+    top: 18px;
+    left: 3px;
+    width: 12px;
+    height: 12px;
+    border-radius: 50%;
+    background: var(--bento-pine);
+    box-shadow: 0 0 0 3px #ffffff;
+  }
+
+  .app-match-list li[data-gap]::before { border-left: 2px dashed #c9992a; }
+  .app-match-list li[data-gap]::after { border: 2px solid #a87712; background: #ffffff; }
+
+  .app-match-list summary,
+  .app-match-list li > div {
+    display: flex;
+    min-height: 3rem;
+    align-items: center;
+    gap: 0.75rem;
+    padding: 0.5rem 0.125rem 0.5rem 1.75rem;
+    font-weight: 600;
+  }
+
+  .app-match-list summary { cursor: pointer; list-style: none; }
+  .app-match-list summary::-webkit-details-marker { display: none; }
+  .app-match-list details > p { padding: 0 1.75rem 0.875rem; color: var(--text-muted); font-size: 0.875rem; }
+  .app-match-list li > div > span { flex-shrink: 0; margin-left: auto; color: var(--caution); font-size: 0.8125rem; font-weight: 400; }
 
   .app-modal-header {
     position: sticky;
