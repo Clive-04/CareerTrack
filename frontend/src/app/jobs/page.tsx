@@ -244,17 +244,44 @@ export default function JobsPage() {
   return (
     <WorkspaceLayout>
       <div className="app-page space-y-6">
-        <div className={selectedJob ? "hidden lg:block" : ""}>
-          <PageHeader
-            title="Jobs"
-            description="Roles you’re considering. Open one to read it in full, compare your resume, or track your application."
-            action={
-              <button type="button" onClick={openAddJob} className="app-button-primary">
-                <Plus size={18} aria-hidden="true" />
-                Add job
-              </button>
-            }
-          />
+        <div className={selectedJob ? "flex items-center justify-between gap-3 lg:block" : ""}>
+          {selectedJob ? (
+            <>
+              <div className="flex w-full items-center justify-between gap-2 lg:hidden">
+                <button type="button" onClick={() => selectJob(null)} className="app-button-secondary app-button-compact">
+                  <ArrowLeft size={15} aria-hidden="true" />
+                  All jobs
+                </button>
+                <button type="button" onClick={openAddJob} className="app-button-primary app-button-compact">
+                  <Plus size={16} aria-hidden="true" />
+                  Add job
+                </button>
+              </div>
+              <div className="hidden lg:block">
+                <PageHeader
+                  title="Jobs"
+                  description="Roles you’re considering. Sticky detail actions keep Compare, Track, and Edit always reachable."
+                  action={
+                    <button type="button" onClick={openAddJob} className="app-button-primary">
+                      <Plus size={18} aria-hidden="true" />
+                      Add job
+                    </button>
+                  }
+                />
+              </div>
+            </>
+          ) : (
+            <PageHeader
+              title="Jobs"
+              description="Roles you’re considering. Sticky detail actions keep Compare, Track, and Edit always reachable."
+              action={
+                <button type="button" onClick={openAddJob} className="app-button-primary">
+                  <Plus size={18} aria-hidden="true" />
+                  Add job
+                </button>
+              }
+            />
+          )}
         </div>
 
         {jobsError && <p role="alert" className="app-notice-error">{jobsError}</p>}
@@ -510,7 +537,6 @@ export default function JobsPage() {
 function JobDetail({
   job,
   application,
-  onBack,
   onAnalyze,
   onEdit,
   onDelete,
@@ -522,19 +548,40 @@ function JobDetail({
   onEdit: () => void;
   onDelete: () => void;
 }) {
+  const compareLabel = job.latestAnalysisIsStale
+    ? "Re-run resume match"
+    : job.latestAnalysisScore !== null
+      ? "Compare again"
+      : "Compare my resume";
+
   return (
-    <article>
-      <div className="border-b border-slate-200 p-5 sm:p-6">
-        <button type="button" onClick={onBack} className="app-button-text mb-4 lg:hidden">
-          <ArrowLeft size={16} aria-hidden="true" />All jobs
-        </button>
-        <div className="flex items-start justify-between gap-4">
-          <div className="min-w-0">
-            <h2 id="job-detail-title" tabIndex={-1} className="text-[1.4375rem] font-semibold leading-tight text-slate-900 outline-none">
-              {job.position}
-            </h2>
-            <p className="mt-1 text-[0.9375rem] text-slate-700">{job.company}</p>
-          </div>
+    <article className="pb-16 lg:pb-0">
+      {/* Sticky Top ActionBar on Desktop — Compare, Track, Edit, History, Overflow never scroll out of view */}
+      <div className="sticky top-0 z-10 hidden items-center justify-between gap-2 border-b border-[#dfd9ca] bg-[#f8f6f0] px-5 py-3 lg:flex">
+        <div className="flex flex-wrap items-center gap-2">
+          <button type="button" onClick={() => onAnalyze("new")} className="app-button-tonal app-button-compact">
+            {compareLabel}
+          </button>
+          {application ? (
+            <Link href={`/applications?q=${encodeURIComponent(job.position)}`} className="app-button-secondary app-button-compact">
+              View application
+            </Link>
+          ) : (
+            <Link href={`/applications?job=${job.id}`} className="app-button-secondary app-button-compact">
+              Track application
+            </Link>
+          )}
+          <button type="button" onClick={onEdit} className="app-button-secondary app-button-compact">
+            <Pencil size={14} aria-hidden="true" />
+            Edit
+          </button>
+        </div>
+
+        <div className="flex items-center gap-2">
+          <button type="button" onClick={() => onAnalyze("history")} className="app-button-secondary app-button-compact">
+            <History size={14} aria-hidden="true" />
+            History
+          </button>
           <ActionMenu
             label={`More actions for ${job.position} at ${job.company}`}
             items={[
@@ -545,6 +592,31 @@ function JobDetail({
             ]}
           />
         </div>
+      </div>
+
+      <div className="border-b border-[#dfd9ca] p-5 sm:p-6">
+        <div className="flex items-start justify-between gap-4">
+          <div className="min-w-0">
+            <div className="flex flex-wrap items-center gap-2.5">
+              <h2 id="job-detail-title" tabIndex={-1} className="font-display text-[1.625rem] font-semibold leading-tight text-[#171614] outline-none">
+                {job.position}
+              </h2>
+              {application && <StatusChip status={application.status} />}
+            </div>
+            <p className="mt-1 text-sm text-[#5e5a52]">{job.company}</p>
+          </div>
+          <div className="lg:hidden">
+            <ActionMenu
+              label={`More actions for ${job.position} at ${job.company}`}
+              items={[
+                { label: "Analysis history", icon: History, onSelect: () => onAnalyze("history") },
+                { label: "Edit job", icon: Pencil, onSelect: onEdit },
+                "separator",
+                { label: "Delete job", icon: Trash2, tone: "danger", onSelect: onDelete },
+              ]}
+            />
+          </div>
+        </div>
 
         <dl className="mt-4 grid grid-cols-2 gap-x-6 gap-y-3 text-sm sm:grid-cols-4">
           <Detail term="Location" value={job.location} />
@@ -552,26 +624,10 @@ function JobDetail({
           <Detail term="Salary" value={job.salary} />
           <Detail term="Added" value={job.dateAdded} />
         </dl>
-
-        <div className="mt-5 flex flex-wrap items-center gap-2">
-          <button type="button" onClick={() => onAnalyze("new")} className="app-button-secondary app-button-compact">
-            {job.latestAnalysisIsStale ? "Re-run resume match" : job.latestAnalysisScore !== null ? "Compare again" : "Compare my resume"}
-          </button>
-          {application ? (
-            <Link href={`/applications?q=${encodeURIComponent(job.position)}`} className="app-button-ghost app-button-compact">
-              View application
-            </Link>
-          ) : (
-            <Link href={`/applications?job=${job.id}`} className="app-button-ghost app-button-compact">
-              Track application
-            </Link>
-          )}
-          {application && <span className="ml-auto"><StatusChip status={application.status} /></span>}
-        </div>
       </div>
 
       {job.latestAnalysisScore !== null && (
-        <div className="border-b border-slate-200 px-5 py-4 sm:px-6">
+        <div className="border-b border-[#dfd9ca] px-5 py-4 sm:px-6">
           {job.latestAnalysisIsStale ? (
             <div role="status" className="app-notice-warning flex-col !gap-1">
               <p className="font-semibold">Resume match is out of date (was {job.latestAnalysisScore}/100)</p>
@@ -580,19 +636,43 @@ function JobDetail({
               </ul>
             </div>
           ) : (
-            <p className="flex flex-wrap items-baseline gap-x-3 text-sm text-slate-600">
-              <span>
-                Resume match <span className="text-base font-semibold tabular-nums text-slate-900">{job.latestAnalysisScore}/100</span>
-              </span>
-              <button type="button" onClick={() => onAnalyze("history")} className="app-button-text">See what matched</button>
-            </p>
+            <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl bg-[#1e3369] px-5 py-4 text-white">
+              <div>
+                <p className="font-serif-tall text-3xl leading-none text-white">
+                  {job.latestAnalysisScore}% match
+                </p>
+                <p className="mt-1 text-xs text-[#c3d2f7]">Latest resume comparison ready</p>
+              </div>
+              <button type="button" onClick={() => onAnalyze("history")} className="app-button-light app-button-compact">
+                See what matched
+              </button>
+            </div>
           )}
         </div>
       )}
 
       <div className="p-5 sm:p-6">
-        <h3 className="mb-3 text-base font-semibold text-slate-900">Job description</h3>
+        <h3 className="font-display mb-3 text-lg font-semibold text-[#171614]">Job description</h3>
         <JobDescription description={job.description} collapsible={false} headingLevel={4} />
+      </div>
+
+      {/* Sticky Bottom Action Dock on Mobile/Tablet (<lg) with safe-area offset */}
+      <div className="fixed inset-x-0 bottom-[calc(3.5rem+env(safe-area-inset-bottom))] z-30 flex items-center gap-2 border-t border-[#dfd9ca] bg-white/95 px-3 py-2.5 backdrop-blur-md md:bottom-0 lg:hidden">
+        <button type="button" onClick={() => onAnalyze("new")} className="app-button-tonal app-button-compact min-w-0 flex-1 truncate">
+          {job.latestAnalysisIsStale ? "Re-run" : "Compare"}
+        </button>
+        {application ? (
+          <Link href={`/applications?q=${encodeURIComponent(job.position)}`} className="app-button-secondary app-button-compact min-w-0 flex-1 truncate">
+            View app
+          </Link>
+        ) : (
+          <Link href={`/applications?job=${job.id}`} className="app-button-secondary app-button-compact min-w-0 flex-1 truncate">
+            Track app
+          </Link>
+        )}
+        <button type="button" onClick={onEdit} className="app-button-secondary app-button-compact shrink-0">
+          Edit
+        </button>
       </div>
     </article>
   );

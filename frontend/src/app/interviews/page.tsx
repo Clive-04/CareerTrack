@@ -5,7 +5,8 @@ import Link from "next/link";
 import { CalendarPlus, ExternalLink, Pencil, Plus, Search, Trash2, X } from "lucide-react";
 import PageHeader from "@/components/PageHeader";
 import WorkspaceLayout from "@/components/WorkspaceLayout";
-import ActionMenu from "@/components/ActionMenu";
+import CollapsibleTray from "@/components/CollapsibleTray";
+import DisabledActionHint from "@/components/DisabledActionHint";
 import { StatusChip } from "@/components/CareerTrack";
 import FormField, { fieldProps, focusFirstInvalid } from "@/components/FormField";
 import { ListSkeleton } from "@/components/Skeleton";
@@ -232,7 +233,7 @@ export default function InterviewsPage() {
             )}
             {interview.location && !link && <p className="mt-1 text-sm text-slate-600">{interview.location}</p>}
             {link && (
-              <a href={link} target="_blank" rel="noopener noreferrer" className="app-button-text mt-1">
+              <a href={link} target="_blank" rel="noopener noreferrer" className="app-button-tonal app-button-compact mt-2">
                 Open meeting link <ExternalLink size={14} aria-hidden="true" /><span className="sr-only">(opens in a new tab)</span>
               </a>
             )}
@@ -244,7 +245,7 @@ export default function InterviewsPage() {
             )}
           </div>
 
-          <div className="col-span-2 flex items-center gap-2 sm:col-span-1 sm:items-start">
+          <div className="col-span-2 flex flex-wrap items-center gap-2 sm:col-span-1 sm:items-start">
             <label className="sr-only" htmlFor={`interview-status-${interview.id}`}>Status for the {interview.company} interview</label>
             <select
               id={`interview-status-${interview.id}`}
@@ -254,14 +255,23 @@ export default function InterviewsPage() {
             >
               {INTERVIEW_STATUSES.map((status) => <option key={status} value={status}>{status}</option>)}
             </select>
-            <ActionMenu
-              label={`More actions for the ${interview.company} interview`}
-              items={[
-                { label: "Edit interview", icon: Pencil, onSelect: () => openEditModal(interview) },
-                "separator",
-                { label: "Delete interview", icon: Trash2, tone: "danger", onSelect: () => setInterviewToDelete(interview) },
-              ]}
-            />
+            <button
+              type="button"
+              onClick={() => openEditModal(interview)}
+              className="app-button-secondary app-button-compact"
+            >
+              <Pencil size={14} aria-hidden="true" />
+              Edit
+            </button>
+            <button
+              type="button"
+              aria-label={`Delete the ${interview.company} interview`}
+              title="Delete interview"
+              onClick={() => setInterviewToDelete(interview)}
+              className="app-button-danger-outline app-icon-button-compact !px-0"
+            >
+              <Trash2 size={15} aria-hidden="true" />
+            </button>
           </div>
         </article>
       </li>
@@ -286,12 +296,22 @@ export default function InterviewsPage() {
               type="button"
               onClick={() => openAddModal()}
               disabled={applications.length === 0}
-              title={applications.length === 0 ? "Track an application first" : undefined}
+              aria-describedby={applications.length === 0 ? "interviews-add-hint" : undefined}
               className="app-button-primary"
             >
               <Plus size={18} aria-hidden="true" />
               Schedule interview
             </button>
+          }
+          hint={
+            applications.length === 0 ? (
+              <DisabledActionHint
+                id="interviews-add-hint"
+                message="Requires a tracked application first."
+                actionLabel="Go to applications"
+                href="/applications"
+              />
+            ) : undefined
           }
         />
 
@@ -311,7 +331,7 @@ export default function InterviewsPage() {
                         <span className="font-medium text-slate-900">{application.position}</span>
                         <span className="text-slate-600"> at {application.company}</span>
                       </p>
-                      <button type="button" onClick={() => openAddModal(application.id)} className="app-button-secondary app-button-compact">
+                      <button type="button" onClick={() => openAddModal(application.id)} className="app-button-tonal app-button-compact">
                         <CalendarPlus size={16} aria-hidden="true" />Schedule
                       </button>
                     </li>
@@ -382,13 +402,9 @@ export default function InterviewsPage() {
                 ))}
 
                 {past.length > 0 && (
-                  <details className="group" open={filtersActive || upcoming.length === 0}>
-                    <summary className="app-section-title flex cursor-pointer list-none items-center gap-2 rounded py-1">
-                      <span aria-hidden="true" className="text-slate-500 transition-transform group-open:rotate-90">›</span>
-                      Past and cancelled <span className="font-normal text-slate-500">({past.length})</span>
-                    </summary>
-                    <ul className="app-surface mt-3 divide-y divide-slate-200">{past.map((interview) => renderInterview(interview, true))}</ul>
-                  </details>
+                  <CollapsibleTray title="Past and cancelled interviews" count={past.length} defaultOpen={filtersActive || upcoming.length === 0}>
+                    <ul className="app-surface divide-y divide-slate-200">{past.map((interview) => renderInterview(interview, true))}</ul>
+                  </CollapsibleTray>
                 )}
               </>
             )}

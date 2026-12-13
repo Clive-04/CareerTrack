@@ -116,7 +116,7 @@ export default function ResumeAnalysisDialog({ job, onClose, onAnalysisChange, i
       ref={dialog}
       onCancel={(event) => { event.preventDefault(); if (!busy && !deleting) { if (deleteTarget) setDeleteTarget(null); else onClose(); } }}
       aria-labelledby="analysis-title"
-      className="app-native-dialog m-auto max-h-[90vh] w-[calc(100%_-_2rem)] max-w-3xl overflow-y-auto rounded-[var(--radius-card)] border border-slate-200 bg-white p-0 text-slate-900 shadow-[var(--shadow-raised)] backdrop:bg-[rgb(17_14_42/52%)]"
+      className="app-native-dialog m-auto max-h-[90vh] w-[calc(100%_-_2rem)] max-w-3xl overflow-y-auto rounded-[var(--radius-bento)] border border-[#dfd9ca] bg-white p-0 text-[#171614] shadow-[var(--shadow-raised)]"
     >
       <div className="app-modal-header">
         <div>
@@ -200,6 +200,27 @@ export default function ResumeAnalysisDialog({ job, onClose, onAnalysisChange, i
 
         {view === "new" && !result && busy !== "analysis" && (
           <div className="space-y-5">
+            {/* Explicit 3-Step Visual Stepper */}
+            <ol aria-label="Comparison steps" className="flex flex-wrap gap-2">
+              {[
+                { num: "1", label: "Choose resume", active: !preview },
+                { num: "2", label: "Review & consent", active: !!preview },
+                { num: "3", label: "Results", active: false },
+              ].map((step) => (
+                <li
+                  key={step.num}
+                  className={`inline-flex items-center gap-2 rounded-full border px-3.5 py-1.5 text-xs font-semibold ${
+                    step.active
+                      ? "border-[#15382c] bg-[#15382c] text-white"
+                      : "border-[#dfd9ca] bg-[#f8f6f0] text-[#5e5a52]"
+                  }`}
+                >
+                  <span className="tabular-nums opacity-80">{step.num}</span>
+                  <span>{step.label}</span>
+                </li>
+              ))}
+            </ol>
+
             {jobTooShort && (
               <p className="app-notice-warning">This job’s description has fewer than {MIN_JOB_WORDS} words. Edit the job and paste the full posting before comparing.</p>
             )}
@@ -224,7 +245,7 @@ export default function ResumeAnalysisDialog({ job, onClose, onAnalysisChange, i
                   </p>
                 )}
                 {!preview && (
-                  <button type="button" onClick={loadPreview} disabled={!resumeId || !!busy || jobTooShort} aria-busy={busy === "preview"} className="app-button-secondary mt-3">
+                  <button type="button" onClick={loadPreview} disabled={!resumeId || !!busy || jobTooShort} aria-busy={busy === "preview"} className="app-button-tonal mt-3">
                     {busy === "preview" && <span className="app-spinner" aria-hidden="true" />}
                     {busy === "preview" ? "Preparing text…" : "Review text before sending"}
                   </button>

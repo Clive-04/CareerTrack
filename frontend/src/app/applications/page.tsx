@@ -15,8 +15,9 @@ import { useResumes } from "@/components/ResumesProvider";
 import { useInterviews } from "@/components/InterviewsProvider";
 import OutdatedAnalysisWarning from "@/components/OutdatedAnalysisWarning";
 import ExpandableText from "@/components/ExpandableText";
-import ActionMenu from "@/components/ActionMenu";
-import { CareerTrack } from "@/components/CareerTrack";
+import CollapsibleTray from "@/components/CollapsibleTray";
+import DisabledActionHint from "@/components/DisabledActionHint";
+import { TelemetryProgress } from "@/components/CareerTrack";
 import FormField, { fieldProps, focusFirstInvalid } from "@/components/FormField";
 import { ListSkeleton } from "@/components/Skeleton";
 import { useToast } from "@/components/ToastProvider";
@@ -277,12 +278,12 @@ export default function ApplicationsPage() {
             )}
           </div>
 
-          {/* The status is named once, in the select; the track shows how far it has come. */}
+          {/* Telemetry progress bar + mono stage label replaces false-affordance dots. */}
           <div className="sm:col-start-1 sm:row-start-2 xl:col-start-auto xl:row-start-auto">
-            <CareerTrack status={application.status} className="w-full max-w-48" />
+            <TelemetryProgress status={application.status} />
           </div>
 
-          <div className="flex items-center gap-2 sm:col-start-2 sm:row-start-1 sm:self-start xl:col-start-auto xl:row-start-auto xl:self-center">
+          <div className="flex flex-wrap items-center gap-2 sm:col-start-2 sm:row-start-1 sm:self-start xl:col-start-auto xl:row-start-auto xl:self-center">
             <label className="sr-only" htmlFor={`status-${application.id}`}>
               Status for {application.position} at {application.company}
             </label>
@@ -296,19 +297,23 @@ export default function ApplicationsPage() {
             >
               {APPLICATION_STATUSES.map((status) => <option key={status} value={status}>{status}</option>)}
             </select>
-            <ActionMenu
-              label={`More actions for ${application.position} at ${application.company}`}
-              items={[
-                { label: "Edit application", icon: Pencil, onSelect: () => openEditApplication(application) },
-                "separator",
-                {
-                  label: "Delete application",
-                  icon: Trash2,
-                  tone: "danger",
-                  onSelect: () => { setDeleteError(""); setApplicationToDelete(application); },
-                },
-              ]}
-            />
+            <button
+              type="button"
+              onClick={() => openEditApplication(application)}
+              className="app-button-secondary app-button-compact"
+            >
+              <Pencil size={14} aria-hidden="true" />
+              Edit
+            </button>
+            <button
+              type="button"
+              aria-label={`Delete application for ${application.position} at ${application.company}`}
+              title="Delete application"
+              onClick={() => { setDeleteError(""); setApplicationToDelete(application); }}
+              className="app-button-danger-outline app-icon-button-compact !px-0"
+            >
+              <Trash2 size={15} aria-hidden="true" />
+            </button>
           </div>
         </article>
       </li>
@@ -330,12 +335,22 @@ export default function ApplicationsPage() {
               type="button"
               onClick={openAddApplication}
               disabled={jobs.length === 0}
-              title={jobs.length === 0 ? "Add a job first" : undefined}
+              aria-describedby={jobs.length === 0 ? "applications-add-hint" : undefined}
               className="app-button-primary"
             >
               <Plus size={18} aria-hidden="true" />
               Track application
             </button>
+          }
+          hint={
+            jobs.length === 0 ? (
+              <DisabledActionHint
+                id="applications-add-hint"
+                message="Requires a saved job first."
+                actionLabel="Add a job"
+                href="/jobs?new=1"
+              />
+            ) : undefined
           }
         />
 
@@ -403,13 +418,9 @@ export default function ApplicationsPage() {
               );
               if (group.key === "closed") {
                 return (
-                  <details key={group.key} className="group" open={filtersActive}>
-                    <summary className="app-section-title flex cursor-pointer list-none items-center gap-2 rounded py-1 marker:hidden">
-                      <span aria-hidden="true" className="text-slate-500 transition-transform group-open:rotate-90">›</span>
-                      {heading}
-                    </summary>
-                    <ul className="app-surface mt-3 divide-y divide-slate-200">{items.map(renderRow)}</ul>
-                  </details>
+                  <CollapsibleTray key={group.key} title="Closed applications (Rejected & Withdrawn)" count={items.length} defaultOpen={filtersActive}>
+                    <ul className="app-surface divide-y divide-slate-200">{items.map(renderRow)}</ul>
+                  </CollapsibleTray>
                 );
               }
               return (

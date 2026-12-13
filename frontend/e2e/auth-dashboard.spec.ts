@@ -154,8 +154,10 @@ function isPhone(page: Page) {
 async function followWorkspaceLink(page: Page, name: string) {
   const nav = page.getByRole("navigation", { name: "Workspace" });
   if (isPhone(page) && !TAB_BAR_LINKS.includes(name)) {
-    await nav.getByRole("button", { name: "More" }).click();
-    await page.getByRole("dialog", { name: "More" }).getByRole("link", { name }).click();
+    await nav.getByRole("link", { name: "Materials", exact: true }).click();
+    if (name === "Skills") {
+      await page.getByRole("navigation", { name: "Materials sections" }).getByRole("link", { name: /Skills/ }).click();
+    }
     return;
   }
   await nav.getByRole("link", { name, exact: true }).click();
@@ -251,7 +253,7 @@ test("navigates every workspace page without horizontal overflow", async ({ page
     await expect(page).toHaveURL(new RegExp(`${path}$`));
     await expect(page.getByRole("heading", { level: 1, name: heading, exact: true })).toBeVisible();
     const currentControl = isPhone(page) && !TAB_BAR_LINKS.includes(link)
-      ? page.getByRole("navigation", { name: "Workspace" }).getByRole("button", { name: "More" })
+      ? page.getByRole("navigation", { name: "Workspace" }).getByRole("link", { name: "Materials", exact: true })
       : page.getByRole("navigation", { name: "Workspace" }).getByRole("link", { name: link, exact: true });
     await expect(currentControl).toHaveAttribute("aria-current", "page");
     await expect.poll(() => page.evaluate(() =>

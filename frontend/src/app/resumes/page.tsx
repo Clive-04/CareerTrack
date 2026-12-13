@@ -22,7 +22,7 @@ import { useSkills } from "@/components/SkillsProvider";
 import useDialogControls from "@/hooks/useDialogControls";
 import ExpandableText from "@/components/ExpandableText";
 import ExpandableSkillList from "@/components/ExpandableSkillList";
-import ActionMenu from "@/components/ActionMenu";
+import MaterialsSwitcher from "@/components/MaterialsSwitcher";
 import { focusFirstInvalid } from "@/components/FormField";
 import { ListSkeleton } from "@/components/Skeleton";
 import { useToast } from "@/components/ToastProvider";
@@ -203,6 +203,7 @@ export default function ResumesPage() {
   return (
     <WorkspaceLayout>
       <div className="app-page space-y-6">
+        <MaterialsSwitcher />
         <PageHeader
           title="Resumes"
           description={
@@ -297,13 +298,13 @@ export default function ResumesPage() {
                         </p>
 
                         {resume.hasFile && resume.extractionStatus !== "ready" && (
-                          <div className="app-notice-warning mt-3 flex-col !gap-1" aria-live="polite">
+                          <div className="app-notice-warning mt-3 flex-col !gap-2" aria-live="polite">
                             <p>
                               {resume.extractionStatus === "unavailable"
                                 ? "No readable text was found, so this resume can’t be analyzed. The file may be scanned, password-protected, or damaged. Upload a text-based PDF or DOCX instead."
                                 : "This file hasn’t been read yet. Extract its text before analyzing it."}
                             </p>
-                            <button type="button" disabled={extractingId !== null} onClick={() => handleExtract(resume.id)} className="app-button-text self-start !text-amber-800">
+                            <button type="button" disabled={extractingId !== null} onClick={() => handleExtract(resume.id)} className="app-button-amber app-button-compact self-start">
                               {extractingId === resume.id ? "Extracting…" : resume.extractionStatus === "unavailable" ? "Try again" : "Extract text"}
                             </button>
                           </div>
@@ -325,37 +326,50 @@ export default function ResumesPage() {
                         )}
                       </div>
 
-                      <div className="flex shrink-0 items-center gap-2">
+                      <div className="flex shrink-0 flex-wrap items-center gap-2">
                         <button
                           type="button"
                           onClick={() => downloadResumeInfo(resume)}
                           disabled={!resume.hasFile}
                           className="app-button-secondary app-button-compact"
                         >
-                          <Download size={16} aria-hidden="true" />
+                          <Download size={15} aria-hidden="true" />
                           Download<span className="sr-only"> {resume.name}</span>
                         </button>
-                        <ActionMenu
-                          label={`More actions for ${resume.name}`}
-                          items={[
-                            {
-                              label: "Make default",
-                              icon: Star,
-                              disabled: resume.isDefault,
-                              onSelect: async () => {
-                                try {
-                                  await setAsDefault(resume.id);
-                                  setNotice(`${resume.name} is now your default resume.`);
-                                } catch (error) {
-                                  setMessage(error instanceof Error ? error.message : "The default resume could not be changed.");
-                                }
-                              },
-                            },
-                            { label: "Edit details", icon: Pencil, onSelect: () => openEditModal(resume) },
-                            "separator",
-                            { label: "Delete resume", icon: Trash2, tone: "danger", onSelect: () => setResumeToDelete(resume) },
-                          ]}
-                        />
+                        {!resume.isDefault && (
+                          <button
+                            type="button"
+                            onClick={async () => {
+                              try {
+                                await setAsDefault(resume.id);
+                                setNotice(`${resume.name} is now your default resume.`);
+                              } catch (error) {
+                                setMessage(error instanceof Error ? error.message : "The default resume could not be changed.");
+                              }
+                            }}
+                            className="app-button-tonal app-button-compact"
+                          >
+                            <Star size={14} aria-hidden="true" />
+                            Make default
+                          </button>
+                        )}
+                        <button
+                          type="button"
+                          onClick={() => openEditModal(resume)}
+                          className="app-button-secondary app-button-compact"
+                        >
+                          <Pencil size={14} aria-hidden="true" />
+                          Edit
+                        </button>
+                        <button
+                          type="button"
+                          aria-label={`Delete ${resume.name}`}
+                          title="Delete resume"
+                          onClick={() => setResumeToDelete(resume)}
+                          className="app-button-danger-outline app-icon-button-compact !px-0"
+                        >
+                          <Trash2 size={15} aria-hidden="true" />
+                        </button>
                       </div>
                     </article>
                   </li>
@@ -518,7 +532,7 @@ export default function ResumesPage() {
                       </button>
 
                       {skillsOpen && (
-                        <div className="absolute z-10 mt-1 w-full rounded-[var(--radius-card)] border border-slate-200 bg-white p-2 shadow-[var(--shadow-raised)]">
+                        <div className="absolute z-10 mt-1 w-full rounded-[var(--radius-card)] border border-[#dfd9ca] bg-white p-2 shadow-[var(--shadow-raised)]">
                           <div className="relative">
                             <Search
                               size={16}

@@ -1,14 +1,27 @@
 "use client";
 
-import { useEffect, useState, type ReactNode } from "react";
+import { useEffect, type ReactNode } from "react";
 import { usePathname, useRouter } from "next/navigation";
 import Sidebar, { MobileHeader, MobileTabBar } from "@/components/Sidebar";
+import { EditorialBackdrop, type BackdropVariant } from "@/components/EditorialArt";
+import { ScrollProgressBar } from "@/components/ScrollReveal";
 import { useAuth } from "@/components/AuthProvider";
 import { ListSkeleton } from "@/components/Skeleton";
 
+function getBackdropVariant(pathname: string | null): BackdropVariant {
+  if (!pathname) return "dashboard";
+  if (pathname.startsWith("/jobs")) return "jobs";
+  if (pathname.startsWith("/applications")) return "applications";
+  if (pathname.startsWith("/interviews")) return "interviews";
+  if (pathname.startsWith("/resumes") || pathname.startsWith("/skills")) return "materials";
+  return "dashboard";
+}
+
 export default function WorkspaceLayout({ children }: { children: ReactNode }) {
   const router = useRouter();
+  const pathname = usePathname();
   const { user, isLoading } = useAuth();
+  const backdropVariant = getBackdropVariant(pathname);
 
   useEffect(() => {
     if (!isLoading && !user) {
@@ -18,7 +31,7 @@ export default function WorkspaceLayout({ children }: { children: ReactNode }) {
 
   if (isLoading || !user) {
     return (
-      <div className="app-shell min-h-screen md:pl-20 lg:pl-[14.5rem]">
+      <div className="app-shell min-h-screen">
         <div className="app-page space-y-6" aria-busy="true">
           <span className="app-skeleton block h-9 w-56" aria-hidden="true" />
           <ListSkeleton rows={4} label="Checking your session" />
@@ -28,7 +41,9 @@ export default function WorkspaceLayout({ children }: { children: ReactNode }) {
   }
 
   return (
-    <div className="app-shell min-h-screen text-slate-800">
+    <div className="app-shell min-h-screen">
+      <ScrollProgressBar />
+      <EditorialBackdrop variant={backdropVariant} />
       <a href="#workspace-content" className="app-skip-link">
         Skip to main content
       </a>
@@ -38,45 +53,14 @@ export default function WorkspaceLayout({ children }: { children: ReactNode }) {
       <main
         id="workspace-content"
         tabIndex={-1}
-        className="min-h-screen pb-20 outline-none md:pb-0 md:pl-20 lg:pl-[14.5rem]"
+        className="relative z-10 min-h-screen pb-24 outline-none md:pb-8"
       >
-        <RouteEntrance>{children}</RouteEntrance>
+        <div key={pathname} className="app-route-stage">
+          {children}
+        </div>
       </main>
 
       <MobileTabBar />
     </div>
   );
-}
-
-// Covers --dur-page plus one --stagger step (see globals.css).
-const ENTRANCE_MS = 500;
-
-/**
- * The page header and first region enter once per route per browser session.
- * Returning to a page you have already seen renders it immediately.
- */
-function RouteEntrance({ children }: { children: ReactNode }) {
-  const pathname = usePathname();
-  const storageKey = `careertrack:entered:${pathname}`;
-  const [play, setPlay] = useState(() => {
-    try {
-      return window.sessionStorage.getItem(storageKey) === null;
-    } catch {
-      return false;
-    }
-  });
-
-  useEffect(() => {
-    try {
-      window.sessionStorage.setItem(storageKey, "1");
-    } catch {
-      // Storage can be unavailable (private mode); the entrance simply replays.
-    }
-    // Next.js may keep a visited route alive and show it again later; switch the
-    // entrance off once it has run so a restored page doesn't animate again.
-    const timer = window.setTimeout(() => setPlay(false), ENTRANCE_MS);
-    return () => window.clearTimeout(timer);
-  }, [storageKey]);
-
-  return <div data-entrance={play ? "play" : "off"}>{children}</div>;
 }

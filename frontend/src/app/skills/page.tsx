@@ -4,7 +4,7 @@ import { useMemo, useState, type FormEvent, type ReactNode } from "react";
 import { Pencil, Plus, Search, Trash2, X } from "lucide-react";
 import WorkspaceLayout from "@/components/WorkspaceLayout";
 import PageHeader from "@/components/PageHeader";
-import ActionMenu from "@/components/ActionMenu";
+import MaterialsSwitcher from "@/components/MaterialsSwitcher";
 import {
   useSkills,
   type Proficiency,
@@ -159,6 +159,7 @@ export default function SkillsPage() {
   return (
     <WorkspaceLayout>
       <div className="app-page space-y-6">
+        <MaterialsSwitcher />
         <PageHeader
           title="Skills"
           description="What you can do, and how well. Resumes and analyses draw on this list."
@@ -242,15 +243,24 @@ export default function SkillsPage() {
                           {skill.yearsExperience} {skill.yearsExperience === 1 ? "year" : "years"}
                         </span>
                       </div>
-                      <div className="col-start-2 row-span-2 row-start-1 sm:col-start-auto sm:row-span-1 sm:row-start-auto">
-                        <ActionMenu
-                          label={`More actions for ${skill.name}`}
-                          items={[
-                            { label: "Edit skill", icon: Pencil, onSelect: () => openEditModal(skill) },
-                            "separator",
-                            { label: "Delete skill", icon: Trash2, tone: "danger", onSelect: () => setSkillToDelete(skill) },
-                          ]}
-                        />
+                      <div className="col-start-2 row-span-2 row-start-1 flex items-center gap-2 sm:col-start-auto sm:row-span-1 sm:row-start-auto">
+                        <button
+                          type="button"
+                          onClick={() => openEditModal(skill)}
+                          className="app-button-secondary app-button-compact"
+                        >
+                          <Pencil size={14} aria-hidden="true" />
+                          Edit
+                        </button>
+                        <button
+                          type="button"
+                          aria-label={`Delete ${skill.name}`}
+                          title="Delete skill"
+                          onClick={() => setSkillToDelete(skill)}
+                          className="app-button-danger-outline app-icon-button-compact !px-0"
+                        >
+                          <Trash2 size={15} aria-hidden="true" />
+                        </button>
                       </div>
                     </li>
                   ))}
