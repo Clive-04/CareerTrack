@@ -87,19 +87,27 @@ def analyze_resume(job_id: UUID, data: AnalysisRequest, response: Response,
     row = ResumeAnalysis(user_id=user.id, job_id=job.id, resume_id=resume.id,
                          resume_name=resume.name, job_title=job.position, company=job.company,
                          model=settings.GEMINI_MODEL)
-    result = AnalysisResult.model_validate(analyze(
-        data.resume_text.strip(), data.job_description.strip(), data.skills_context.strip()
-    ))
-    row.result = {
-        **result.model_dump(),
-        **source_fingerprints(job.description, source_profile(resume, user.id, db)),
-    }
+    fingerprints = source_fingerprints(job.description, source_profile(resume, user.id, db))
+    # End the read transaction so no pooled connection is held during the slow Gemini call.
+    db.rollback()
+    try:
+        result = AnalysisResult.model_validate(analyze(
+            data.resume_text.strip(), data.job_description.strip(), data.skills_context.strip()
+        ))
+    except Exception:
+        # A failed call does not start the one-minute wait.
+        with _lock:
+            _last_requests.pop(key, None)
+        raise
+    row.result = {**result.model_dump(), **fingerprints}
     db.add(row)
     try:
         db.commit()
         db.refresh(row)
     except Exception:
         db.rollback()
+        with _lock:
+            _last_requests.pop(key, None)
         raise HTTPException(503, "Analysis completed but its history could not be saved. Please try again later.") from None
     return saved_response(row)
 

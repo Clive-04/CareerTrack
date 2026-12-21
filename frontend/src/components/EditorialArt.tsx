@@ -53,21 +53,6 @@ export function CobaltOrbitArt() {
   );
 }
 
-export function MarigoldWaveArt() {
-  return (
-    <svg
-      aria-hidden="true"
-      viewBox="0 0 320 180"
-      fill="none"
-      className="pointer-events-none absolute -bottom-6 -right-4 h-40 w-64 opacity-45"
-    >
-      <path d="M10 155 C 80 110, 140 165, 220 95 C 265 55, 295 42, 320 20" stroke="#171614" strokeWidth="1.4" />
-      <path d="M40 175 C 110 130, 165 178, 245 112 C 282 80, 305 68, 325 52" stroke="#171614" strokeWidth="1" strokeDasharray="4 5" />
-      <circle cx="220" cy="95" r="5" fill="#171614" />
-    </svg>
-  );
-}
-
 export type BackdropVariant =
   | "landing"
   | "dashboard"

@@ -19,11 +19,11 @@ class InterviewCreate(BaseModel):
 class InterviewUpdate(BaseModel):
     model_config = ConfigDict(extra="forbid")
 
-    scheduled_at: datetime | None = None
-    type: str | None = Field(default=None, min_length=1, max_length=50)
+    scheduled_at: datetime = None
+    type: str = Field(default=None, min_length=1, max_length=50)
     location: str | None = Field(default=None, max_length=200)
     meeting_url: str | None = Field(default=None, max_length=500)
-    status: Literal["SCHEDULED", "COMPLETED", "CANCELLED"] | None = None
+    status: Literal["SCHEDULED", "COMPLETED", "CANCELLED"] = None
     notes: str | None = Field(default=None, max_length=10000)
 
 class InterviewResponse(BaseModel):

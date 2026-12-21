@@ -1,5 +1,6 @@
 """Gemini text analysis. No document uploads or tools; transient server errors retry twice."""
 import json
+import logging
 import re
 import socket
 import unicodedata
@@ -38,13 +39,19 @@ give a confident assessment based on repetitive filler or vague job descriptions
 Return JSON matching the provided schema. Do not output personal contact details."""
 
 
+UNAVAILABLE = "Resume match is not available right now. Please try again later."
+logger = logging.getLogger(__name__)
+
+
 def analyze(resume_text: str, job_description: str, skills_context: str = "") -> AnalysisResult:
     key = settings.GEMINI_API_KEY.get_secret_value()
     if not key:
-        raise HTTPException(503, "Gemini is not configured. Add GEMINI_API_KEY to the backend .env and restart it.")
+        logger.error("GEMINI_API_KEY is not set.")
+        raise HTTPException(503, UNAVAILABLE)
     model = settings.GEMINI_MODEL
     if not re.fullmatch(r"[a-zA-Z0-9._-]+", model):
-        raise HTTPException(503, "Check the backend GEMINI_MODEL setting.")
+        logger.error("GEMINI_MODEL is not a valid model name.")
+        raise HTTPException(503, UNAVAILABLE)
     payload = {
         "systemInstruction": {"parts": [{"text": SYSTEM}]},
         "contents": [{"role": "user", "parts": [{"text": json.dumps({
@@ -98,13 +105,12 @@ def analyze(resume_text: str, job_description: str, skills_context: str = "") ->
         return result
     except HTTPError as error:
         if error.code == 429:
-            raise HTTPException(429, "Gemini quota reached. Wait and check your Google AI Studio quota before trying again.") from None
-        if error.code == 404:
-            raise HTTPException(503, "The configured Gemini model is unavailable for this project. Update GEMINI_MODEL in backend/.env and restart the backend.") from None
-        if error.code in {401, 403}:
-            raise HTTPException(503, "Gemini denied access. Check the backend API key and its project or regional restrictions.") from None
-        if error.code == 400:
-            raise HTTPException(503, "Gemini rejected the request format or API key. Check the key and model compatibility on the backend.") from None
+            logger.warning("Gemini quota reached (HTTP 429).")
+            raise HTTPException(429, "Resume match has reached its usage limit. Please try again later.") from None
+        if error.code in {400, 401, 403, 404}:
+            # 404: unknown model; 401/403: key or project restrictions; 400: bad request or key.
+            logger.error("Gemini rejected the request (HTTP %s). Check GEMINI_API_KEY and GEMINI_MODEL.", error.code)
+            raise HTTPException(503, UNAVAILABLE) from None
         if error.code == 503:
             raise HTTPException(503, "Gemini is currently overloaded. CareerTrack tried three times; please wait a few minutes and try again.") from None
         if error.code in RETRYABLE_HTTP_CODES:
@@ -113,6 +119,7 @@ def analyze(resume_text: str, job_description: str, skills_context: str = "") ->
     except (TimeoutError, socket.timeout):
         raise HTTPException(504, "Gemini did not respond within two minutes. Please try again later.") from None
     except URLError:
-        raise HTTPException(502, "Unable to connect to Gemini. Check the backend internet connection.") from None
+        logger.warning("Could not connect to Gemini.")
+        raise HTTPException(502, "Unable to reach resume match. Please try again later.") from None
     except (ValueError, KeyError, IndexError, TypeError, ValidationError):
         raise HTTPException(502, "Gemini did not return a complete, supported analysis. Review your text and try again.") from None
