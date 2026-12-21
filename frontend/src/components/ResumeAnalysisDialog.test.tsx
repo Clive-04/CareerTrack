@@ -108,4 +108,14 @@ describe("ResumeAnalysisDialog", () => {
     expect(button(/^View/)).toBeInTheDocument();
     expect(button(/^Delete the comparison for Frontend Resume/)).toBeInTheDocument();
   });
+
+  it("tells the page once, after the modal has closed", async () => {
+    const onClose = vi.fn();
+    render(<ResumeAnalysisDialog job={job} onClose={onClose} />);
+    fireEvent.click(button("Close analysis"));
+    expect(onClose).not.toHaveBeenCalled();
+    await act(async () => {});
+    expect(onClose).toHaveBeenCalledOnce();
+    expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
+  });
 });

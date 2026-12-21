@@ -17,9 +17,9 @@ export default function DisabledActionHint({
   href: string;
 }) {
   return (
-    <p id={id} className="flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-[#5e5a52]">
+    <p id={id} className="flex flex-wrap items-center gap-x-2 gap-y-1 text-[0.8125rem] text-[var(--page-soft)]">
       <span>{message}</span>
-      <Link href={href} className="inline-flex items-center gap-1 font-semibold text-[#1e3369] hover:text-[#171614] hover:underline">
+      <Link href={href} className="inline-flex items-center gap-1 font-semibold max-md:min-h-11 text-[var(--page-ink)] underline underline-offset-2">
         {actionLabel}
         <ArrowRight size={12} aria-hidden="true" />
       </Link>

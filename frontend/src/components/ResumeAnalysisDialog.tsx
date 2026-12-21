@@ -3,13 +3,15 @@
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { ChevronDown, Trash2, X } from "lucide-react";
+import { ChevronDown, Trash2 } from "lucide-react";
 import { useAuth } from "@/components/AuthProvider";
 import { useResumes } from "@/components/ResumesProvider";
-import AnalysisDeleteModal from "@/components/AnalysisDeleteModal";
+import ConfirmModal from "@/components/ConfirmModal";
+import Modal from "@/components/Modal";
 import OutdatedAnalysisWarning from "@/components/OutdatedAnalysisWarning";
 import type { Job } from "@/components/JobsProvider";
 import { analyzeResume, previewAnalysis, getAnalysisHistory, deleteAnalysisHistory, type AnalysisPreview, type ResumeAnalysis } from "@/lib/api";
+import { isDemo, SAMPLE_LABEL } from "@/lib/demo";
 import { countWords, MAX_JOB_CHARACTERS, MIN_JOB_WORDS } from "@/lib/jobDescription";
 
 function formatDateTime(value: string) {
@@ -43,7 +45,7 @@ export default function ResumeAnalysisDialog({ job, onClose, onAnalysisChange, i
   const [historyError, setHistoryError] = useState("");
   const [deleteTarget, setDeleteTarget] = useState<ResumeAnalysis | null>(null);
   const [deleting, setDeleting] = useState(false);
-  const dialog = useRef<HTMLDialogElement>(null);
+  const [open, setOpen] = useState(true);
   const pending = useRef(false);
 
   useEffect(() => {
@@ -70,12 +72,6 @@ export default function ResumeAnalysisDialog({ job, onClose, onAnalysisChange, i
     } catch (error) { setError(error instanceof Error ? error.message : "The comparison could not be deleted. Try again."); }
     finally { pending.current = false; setDeleting(false); }
   }
-
-  useEffect(() => {
-    const element = dialog.current;
-    element?.showModal();
-    return () => element?.close();
-  }, []);
 
   async function loadPreview() {
     if (preview) { setReviewing(true); return; }
@@ -136,26 +132,20 @@ export default function ResumeAnalysisDialog({ job, onClose, onAnalysisChange, i
   function leaveResult() { setResult(null); setConsent(false); setError(""); }
 
   return (
-    <dialog
-      ref={dialog}
-      onCancel={(event) => { event.preventDefault(); if (!busy && !deleting) { if (deleteTarget) setDeleteTarget(null); else onClose(); } }}
-      aria-labelledby="analysis-title"
-      className="app-native-dialog m-auto max-h-[min(38.75rem,calc(100dvh_-_2rem))] w-[calc(100%_-_2rem)] max-w-[40rem] flex-col overflow-hidden rounded-[var(--radius-bento)] border border-[var(--rule)] bg-white p-0 text-[var(--ink)] shadow-[var(--shadow-raised)] open:flex"
+    <Modal
+      open={open}
+      onClose={() => setOpen(false)}
+      onExited={onClose}
+      busy={!!busy || deleting}
+      title="Resume match"
+      description={`${job.position} at ${job.company}`}
+      closeLabel="Close analysis"
+      className="!w-[min(40rem,calc(100vw-2rem))] max-md:!w-full"
+      headerAction={screen !== "history" && screen !== "comparing" && (
+        <button type="button" disabled={!!busy} onClick={() => { setView("history"); leaveResult(); }} className="app-button-secondary">History</button>
+      )}
     >
-      <div className="flex shrink-0 items-center gap-2 px-4 pb-3 pt-4 sm:px-6 sm:pt-5">
-        <div className="min-w-0 flex-1">
-          <h2 id="analysis-title" className="font-serif text-xl font-semibold tracking-tight">Resume match</h2>
-          <p className="truncate text-[0.8125rem] text-[var(--text-muted)]">{job.position} at {job.company}</p>
-        </div>
-        {screen !== "history" && screen !== "comparing" && (
-          <button type="button" disabled={!!busy} onClick={() => { setView("history"); leaveResult(); }} className="app-button-secondary">History</button>
-        )}
-        <button type="button" disabled={!!busy || deleting} aria-label="Close analysis" title="Close" onClick={onClose} className="app-icon-button app-icon-button-ghost">
-          <X size={20} aria-hidden="true" />
-        </button>
-      </div>
-
-      <section key={screen} ref={body} tabIndex={-1} aria-label={screenLabel} className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-4 pb-5 pt-1 outline-none sm:px-6">
+      <section key={screen} ref={body} tabIndex={-1} aria-label={screenLabel} className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-5 py-5 outline-none md:px-6">
         {screen === "choose" && (
           <>
             {jobTooShort && (
@@ -189,11 +179,13 @@ export default function ResumeAnalysisDialog({ job, onClose, onAnalysisChange, i
             </div>
             {problem && <p role="alert" className="app-field-error">{problem}</p>}
             <p className="mt-3.5 rounded-xl bg-[var(--caution-soft)] px-4 py-3 text-sm text-[#6b4104]">
-              People may read this text, and Google may use it to improve its products. <a href="https://ai.google.dev/gemini-api/terms" target="_blank" rel="noreferrer" className="underline">Data terms</a>
+              {isDemo()
+                ? "This is the demo: nothing is sent, and the result is a made-up sample."
+                : <>People may read this text, and Google may use it to improve its products. <a href="https://ai.google.dev/gemini-api/terms" target="_blank" rel="noreferrer" className="underline">Data terms</a></>}
             </p>
             <label className="mt-4 flex cursor-pointer items-start gap-3 text-sm leading-6">
               <input type="checkbox" checked={consent} onChange={(event) => setConsent(event.target.checked)} className="mt-0.5 h-5 w-5 shrink-0 accent-[var(--bento-pine)]" />
-              <span>I reviewed all three, removed private details, and agree to send them to Google Gemini.</span>
+              <span>{isDemo() ? "I reviewed all three." : "I reviewed all three, removed private details, and agree to send them to Google Gemini."}</span>
             </label>
           </>
         )}
@@ -208,6 +200,7 @@ export default function ResumeAnalysisDialog({ job, onClose, onAnalysisChange, i
 
         {screen === "result" && result && (
           <>
+            {result.model === "sample" && <p className="app-sample-label">{SAMPLE_LABEL}</p>}
             <MatchScore key={result.id} score={result.score} summary={result.summary} />
             {job.latestAnalysisIsStale && (
               <div className="mt-3"><OutdatedAnalysisWarning reasons={job.latestAnalysisStaleReasons} message="Run a new comparison before you apply for the most accurate result." /></div>
@@ -280,7 +273,7 @@ export default function ResumeAnalysisDialog({ job, onClose, onAnalysisChange, i
       </section>
 
       {screen !== "comparing" && (
-        <div className="flex shrink-0 items-center gap-2 border-t border-[var(--rule)] px-4 py-3.5 sm:px-6">
+        <div className="flex shrink-0 items-center gap-2 border-t border-[var(--rule)] px-5 pt-3.5 pb-[max(0.875rem,env(safe-area-inset-bottom))] md:px-6">
           {screen === "choose" && (
             <button type="button" onClick={loadPreview} disabled={!resumeId || !!busy || jobTooShort} aria-busy={busy === "preview"} className="app-button-primary ml-auto">
               {busy === "preview" && <span className="app-spinner" aria-hidden="true" />}
@@ -305,8 +298,16 @@ export default function ResumeAnalysisDialog({ job, onClose, onAnalysisChange, i
         </div>
       )}
 
-      {deleteTarget && <AnalysisDeleteModal resumeName={deleteTarget.resume_name} deleting={deleting} error={error} onCancel={() => { setDeleteTarget(null); setError(""); }} onConfirm={confirmDelete} />}
-    </dialog>
+      <ConfirmModal
+        open={deleteTarget !== null}
+        title="Delete this saved analysis?"
+        description={deleteTarget && `The result for ${deleteTarget.resume_name} will be permanently removed. Your resume and saved job will remain.`}
+        error={error}
+        confirmLabel="Delete analysis"
+        onCancel={() => { setDeleteTarget(null); setError(""); }}
+        onConfirm={confirmDelete}
+      />
+    </Modal>
   );
 }
 

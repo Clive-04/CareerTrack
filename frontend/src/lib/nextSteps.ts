@@ -4,6 +4,8 @@ import type { ApplicationStatus } from "@/lib/applicationStatus";
 export const FOLLOW_UP_AFTER_DAYS = 14;
 const INTERVIEW_HORIZON_DAYS = 3;
 const MAX_STEPS = 5;
+/** An interview counts as over an hour after it starts. */
+const OVER_AFTER_MS = 60 * 60 * 1000;
 
 export type NextStepInput = {
   today: string;
@@ -32,7 +34,12 @@ export function relativeDay(date: string, today: string) {
   const days = daysBetween(today, date);
   if (days === 0) return "Today";
   if (days === 1) return "Tomorrow";
-  return new Date(`${date}T12:00:00`).toLocaleDateString("en-US", { weekday: "long" });
+  // A weekday alone only names one day within the next week.
+  return new Date(`${date}T12:00:00`).toLocaleDateString("en-US", days < 7 ? { weekday: "long" } : { month: "short", day: "numeric" });
+}
+
+export function isInterviewOver({ date, time }: { date: string; time: string }, now: Date) {
+  return now.getTime() - new Date(`${date}T${time}`).getTime() > OVER_AFTER_MS;
 }
 
 export function formatTime(time: string) {

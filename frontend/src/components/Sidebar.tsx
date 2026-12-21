@@ -12,12 +12,13 @@ import {
   FolderKanban,
   Gauge,
   LogOut,
-  Plus,
+  UserPlus,
   Shapes,
   type LucideIcon,
 } from "lucide-react";
 import ActionMenu from "@/components/ActionMenu";
 import { useAuth } from "@/components/AuthProvider";
+import { exitDemo, isDemo } from "@/lib/demo";
 
 type NavItem = { label: string; mobileLabel?: string; href: string; icon: LucideIcon };
 
@@ -40,7 +41,7 @@ export const NAV_GROUPS: { label: string; items: NavItem[] }[] = [
   },
 ];
 
-const ALL_NAV_ITEMS: NavItem[] = [...NAV_GROUPS[0].items, ...NAV_GROUPS[1].items];
+export const ALL_NAV_ITEMS: NavItem[] = [...NAV_GROUPS[0].items, ...NAV_GROUPS[1].items];
 const PRIMARY_TABS = NAV_GROUPS[0].items;
 const MATERIALS_PATHS = ["/resumes", "/skills"];
 
@@ -85,7 +86,9 @@ function AccountMenu({ compact = false }: { compact?: boolean }) {
           <p className="truncate text-xs text-[#5e5a52]">{user.email}</p>
         </div>
       }
-      items={[{ label: "Log out", icon: LogOut, tone: "danger", onSelect: logout }]}
+      items={isDemo()
+        ? [{ label: "Create account", icon: UserPlus, onSelect: () => exitDemo("/register") }, { label: "Exit demo", icon: LogOut, onSelect: () => exitDemo("/") }]
+        : [{ label: "Log out", icon: LogOut, tone: "danger", onSelect: logout }]}
     />
   );
 }
@@ -118,8 +121,8 @@ export default function Sidebar() {
   if (!user) return null;
 
   return (
-    <header className="sticky top-0 z-40 hidden border-b border-[#dfd9ca] bg-[#f3f0e8]/85 backdrop-blur-md md:block">
-      <div className="mx-auto flex h-[4.5rem] max-w-[78rem] items-center justify-between gap-4 px-6 lg:px-9">
+    <header className="app-topbar sticky top-0 z-40 hidden border-b border-[#dfd9ca] bg-[#f3f0e8]/95 backdrop-blur-md md:block">
+      <div className="mx-auto flex h-[4.5rem] max-w-[78rem] items-center justify-between gap-4 px-8 lg:px-9">
         <Link
           href="/dashboard"
           className="group flex items-center gap-2.5"
@@ -128,7 +131,7 @@ export default function Sidebar() {
           <span className="font-display flex h-9 w-9 items-center justify-center rounded-[10px] bg-[#15382c] text-lg font-bold text-[#f7f4ec] transition-transform duration-300 group-hover:-rotate-6 group-hover:scale-105">
             C
           </span>
-          <span className="font-display text-[1.25rem] font-bold tracking-tight text-[#171614]">
+          <span className="font-display text-[1.25rem] font-bold tracking-tight text-[#171614] max-lg:hidden">
             CareerTrack
           </span>
         </Link>
@@ -157,13 +160,7 @@ export default function Sidebar() {
           ))}
         </nav>
 
-        <div className="flex items-center gap-2.5">
-          <AccountMenu />
-          <Link href="/jobs?new=1" className="app-button-primary app-button-compact hidden lg:inline-flex">
-            <Plus size={15} aria-hidden="true" />
-            Add job
-          </Link>
-        </div>
+        <AccountMenu />
       </div>
     </header>
   );
@@ -172,7 +169,7 @@ export default function Sidebar() {
 /** Phone header (below md): Editorial linen header with brand and bordered account pill. */
 export function MobileHeader() {
   return (
-    <header className="sticky top-0 z-30 flex h-14 items-center justify-between border-b border-[#dfd9ca] bg-[#f3f0e8]/95 px-4 backdrop-blur-md md:hidden">
+    <header className="app-phonebar sticky top-0 z-30 flex h-14 items-center justify-between border-b border-[#dfd9ca] bg-[#f3f0e8]/95 px-4 backdrop-blur-md md:hidden">
       <Link href="/dashboard" className="flex items-center gap-2" aria-label="CareerTrack overview">
         <span className="font-display flex h-8 w-8 items-center justify-center rounded-lg bg-[#15382c] text-base font-bold text-[#f7f4ec]">
           C
@@ -192,7 +189,7 @@ export function MobileTabBar() {
   return (
     <nav
       aria-label="Workspace"
-      className="fixed inset-x-0 bottom-0 z-40 border-t border-[#dfd9ca] bg-white/95 pb-[env(safe-area-inset-bottom)] backdrop-blur-md md:hidden"
+      className="app-tabbar fixed inset-x-0 bottom-0 z-40 border-t border-[#dfd9ca] bg-white/95 pb-[env(safe-area-inset-bottom)] backdrop-blur-md md:hidden"
     >
       <ul className="flex">
         {PRIMARY_TABS.map(({ label, mobileLabel, href, icon: Icon }) => (

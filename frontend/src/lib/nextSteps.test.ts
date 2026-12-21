@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { daysBetween, getNextSteps, type NextStepInput } from "@/lib/nextSteps";
+import { daysBetween, getNextSteps, isInterviewOver, relativeDay, type NextStepInput } from "@/lib/nextSteps";
 
 const today = "2026-11-27";
 
@@ -14,6 +14,21 @@ const job = (id: string, extra = {}) => ({
 const application = (id: string, jobId: string, status: string, dateApplied: string) => ({
   id, jobId, company: `Company ${jobId}`, position: `Role ${jobId}`, status, dateApplied,
 }) as NextStepInput["applications"][number];
+
+describe("relativeDay", () => {
+  it("uses a weekday only within the next week", () => {
+    expect(["2026-11-27", "2026-11-28", "2026-12-03", "2026-12-04"].map((date) => relativeDay(date, today))).toEqual(["Today", "Tomorrow", "Thursday", "Dec 4"]);
+  });
+});
+
+describe("isInterviewOver", () => {
+  it("gives an interview one hour, and never ends one without a time", () => {
+    const interview = { date: today, time: "09:00" };
+    expect(isInterviewOver(interview, new Date(`${today}T10:00:00`))).toBe(false);
+    expect(isInterviewOver(interview, new Date(`${today}T10:01:00`))).toBe(true);
+    expect(isInterviewOver({ date: today, time: "" }, new Date(`${today}T23:00:00`))).toBe(false);
+  });
+});
 
 describe("getNextSteps", () => {
   it("puts an interview in the next three days first", () => {

@@ -19,12 +19,12 @@ export default function MaterialsSwitcher() {
   return (
     <nav
       aria-label="Materials sections"
-      className="flex gap-1.5 rounded-full border border-[#dfd9ca] bg-[#ebe6da] p-1 md:hidden"
+      className="mb-4 flex gap-1.5 rounded-full border border-[#dfd9ca] bg-[#ebe6da] p-1 text-[#171614] md:hidden"
     >
       <Link
         href="/resumes"
         aria-current={onResumes ? "page" : undefined}
-        className={`flex min-h-10 flex-1 items-center justify-center gap-1.5 rounded-full px-3 text-sm font-semibold transition-colors ${
+        className={`flex min-h-11 flex-1 items-center justify-center gap-1.5 rounded-full px-3 text-sm font-semibold transition-colors ${
           onResumes
             ? "bg-white text-[#171614] shadow-sm"
             : "text-[#5e5a52] hover:text-[#171614]"
@@ -36,7 +36,7 @@ export default function MaterialsSwitcher() {
       <Link
         href="/skills"
         aria-current={onSkills ? "page" : undefined}
-        className={`flex min-h-10 flex-1 items-center justify-center gap-1.5 rounded-full px-3 text-sm font-semibold transition-colors ${
+        className={`flex min-h-11 flex-1 items-center justify-center gap-1.5 rounded-full px-3 text-sm font-semibold transition-colors ${
           onSkills
             ? "bg-white text-[#171614] shadow-sm"
             : "text-[#5e5a52] hover:text-[#171614]"

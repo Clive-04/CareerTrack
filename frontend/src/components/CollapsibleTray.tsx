@@ -5,6 +5,7 @@ type CollapsibleTrayProps = {
   title: string;
   count: number;
   defaultOpen?: boolean;
+  onToggle?: (open: boolean) => void;
   children: ReactNode;
 };
 
@@ -16,10 +17,11 @@ export default function CollapsibleTray({
   title,
   count,
   defaultOpen = false,
+  onToggle,
   children,
 }: CollapsibleTrayProps) {
   return (
-    <details className="group" open={defaultOpen}>
+    <details className="group" open={defaultOpen} onToggle={(event) => onToggle?.(event.currentTarget.open)}>
       <summary className="app-tray-summary">
         <span className="flex items-center gap-2.5">
           <span

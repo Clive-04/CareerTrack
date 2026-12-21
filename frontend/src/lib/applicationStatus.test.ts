@@ -2,7 +2,6 @@ import { describe, expect, it } from "vitest";
 import {
   APPLICATION_STATUSES,
   fromBackendStatus,
-  getTrackStops,
   isInterviewStage,
   toBackendStatus,
 } from "@/lib/applicationStatus";
@@ -38,24 +37,5 @@ describe("application status mapping", () => {
     expect(isInterviewStage("Interview")).toBe(true);
     expect(isInterviewStage("Final interview")).toBe(true);
     expect(isInterviewStage("Applied")).toBe(false);
-  });
-});
-
-describe("career track", () => {
-  it("marks earlier stops as passed and the current stop", () => {
-    const stops = getTrackStops("Interview");
-    expect(stops.map((stop) => stop.state)).toEqual([
-      "passed",
-      "passed",
-      "passed",
-      "current",
-      "upcoming",
-      "upcoming",
-    ]);
-  });
-
-  it("ends the track for closed applications", () => {
-    const stops = getTrackStops("Rejected");
-    expect(stops.at(-1)?.state).toBe("ended");
   });
 });

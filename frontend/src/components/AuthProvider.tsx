@@ -7,8 +7,7 @@ import {
   useState,
   type ReactNode,
 } from "react";
-import { LogOut, X } from "lucide-react";
-import useDialogControls from "@/hooks/useDialogControls";
+import ConfirmModal from "@/components/ConfirmModal";
 import {
   getCurrentUser,
   login as loginRequest,
@@ -38,8 +37,6 @@ export default function AuthProvider({ children }: { children: ReactNode }) {
   const [token, setToken] = useState<string | null>(null);
   const [isLoading, setIsLoading] = useState(true);
   const [showLogoutConfirmation, setShowLogoutConfirmation] = useState(false);
-
-  useDialogControls(showLogoutConfirmation, () => setShowLogoutConfirmation(false));
 
   useEffect(() => {
     let active = true;
@@ -98,58 +95,14 @@ export default function AuthProvider({ children }: { children: ReactNode }) {
     >
       {children}
 
-      {showLogoutConfirmation && user && (
-        <div className="app-modal-backdrop !z-[100]">
-          <div
-            role="dialog"
-            aria-modal="true"
-            aria-labelledby="logout-dialog-title"
-            className="app-modal-panel max-w-sm p-6"
-          >
-            <div className="relative flex items-start justify-center gap-4">
-              <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-red-50 text-red-600">
-                <LogOut size={21} />
-              </div>
-
-              <button
-                type="button"
-                aria-label="Close logout confirmation"
-                onClick={() => setShowLogoutConfirmation(false)}
-                className="app-icon-button app-icon-button-ghost app-icon-button-compact absolute right-0 top-0"
-              >
-                <X size={19} />
-              </button>
-            </div>
-
-            <h2
-              id="logout-dialog-title"
-              className="mx-auto mt-5 w-fit rounded-lg bg-red-50 px-3 py-2 text-center text-lg font-bold text-red-800"
-            >
-              Log out of CareerTrack?
-            </h2>
-            <p className="mt-2 text-center text-sm leading-6 text-slate-500">
-              You will need to sign in again to access your workspace.
-            </p>
-
-            <div className="mt-6 flex flex-col-reverse justify-center gap-3 sm:flex-row">
-              <button
-                type="button"
-                onClick={() => setShowLogoutConfirmation(false)}
-                className="app-button-secondary"
-              >
-                Cancel
-              </button>
-              <button
-                type="button"
-                onClick={confirmLogout}
-                className="app-button-danger"
-              >
-                Log out
-              </button>
-            </div>
-          </div>
-        </div>
-      )}
+      <ConfirmModal
+        open={showLogoutConfirmation && user !== null}
+        title="Log out of CareerTrack?"
+        description="You will need to sign in again to access your workspace."
+        confirmLabel="Log out"
+        onCancel={() => setShowLogoutConfirmation(false)}
+        onConfirm={confirmLogout}
+      />
     </AuthContext.Provider>
   );
 }

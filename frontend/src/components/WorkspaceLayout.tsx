@@ -1,33 +1,36 @@
 "use client";
 
-import { useEffect, type ReactNode } from "react";
+import { useEffect, useLayoutEffect, useRef, type ReactNode } from "react";
 import { usePathname, useRouter } from "next/navigation";
-import Sidebar, { MobileHeader, MobileTabBar } from "@/components/Sidebar";
-import { EditorialBackdrop, type BackdropVariant } from "@/components/EditorialArt";
-import { ScrollProgressBar } from "@/components/ScrollReveal";
+import Sidebar, { ALL_NAV_ITEMS, MobileHeader, MobileTabBar } from "@/components/Sidebar";
 import { useAuth } from "@/components/AuthProvider";
 import { ListSkeleton } from "@/components/Skeleton";
 
-function getBackdropVariant(pathname: string | null): BackdropVariant {
-  if (!pathname) return "dashboard";
-  if (pathname.startsWith("/jobs")) return "jobs";
-  if (pathname.startsWith("/applications")) return "applications";
-  if (pathname.startsWith("/interviews")) return "interviews";
-  if (pathname.startsWith("/resumes") || pathname.startsWith("/skills")) return "materials";
-  return "dashboard";
-}
+const menuIndex = (pathname: string) => ALL_NAV_ITEMS.findIndex(({ href }) => pathname.startsWith(href));
 
 export default function WorkspaceLayout({ children }: { children: ReactNode }) {
   const router = useRouter();
   const pathname = usePathname();
+  const previousPathname = useRef(pathname);
   const { user, isLoading } = useAuth();
-  const backdropVariant = getBackdropVariant(pathname);
 
   useEffect(() => {
     if (!isLoading && !user) {
       router.replace("/login");
     }
   }, [isLoading, router, user]);
+
+  // Runs before the new page is painted, so the page transition already has the
+  // new colors and slides in the direction of the menu. On <html> so dialogs get the colors too.
+  useLayoutEffect(() => {
+    const root = document.documentElement;
+    const from = menuIndex(previousPathname.current);
+    const to = menuIndex(pathname);
+    previousPathname.current = pathname;
+    root.dataset.page = ALL_NAV_ITEMS[to]?.href.slice(1);
+    root.style.setProperty("--dir", to < from ? "-1" : "1");
+    return () => { delete root.dataset.page; };
+  }, [pathname]);
 
   if (isLoading || !user) {
     return (
@@ -42,8 +45,6 @@ export default function WorkspaceLayout({ children }: { children: ReactNode }) {
 
   return (
     <div className="app-shell min-h-screen">
-      <ScrollProgressBar />
-      <EditorialBackdrop variant={backdropVariant} />
       <a href="#workspace-content" className="app-skip-link">
         Skip to main content
       </a>
@@ -53,11 +54,9 @@ export default function WorkspaceLayout({ children }: { children: ReactNode }) {
       <main
         id="workspace-content"
         tabIndex={-1}
-        className="relative z-10 min-h-screen pb-24 outline-none md:pb-8"
+        className="relative z-10 min-h-screen scroll-mt-20 pb-24 outline-none md:pb-8"
       >
-        <div key={pathname} className="app-route-stage">
-          {children}
-        </div>
+        {children}
       </main>
 
       <MobileTabBar />
