@@ -1,62 +1,14 @@
-import { Fragment } from "react";
-import {
-  getTrackStops,
-  isClosedStatus,
-  statusTone,
-  type ApplicationStatus,
-} from "@/lib/applicationStatus";
+import type { CSSProperties } from "react";
+import { TRACK_STAGES, type ApplicationStatus } from "@/lib/applicationStatus";
 
-/**
- * The career track: an application's progress drawn as a line with a stop per
- * stage, echoing the CareerTrack logo. The status text is always rendered
- * alongside, so progress is never communicated by color or shape alone.
- */
-export function CareerTrack({
-  status,
-  className = "",
-}: {
-  status: ApplicationStatus;
-  className?: string;
-}) {
-  const stops = getTrackStops(status);
+/** Where one open application stands. The marker slides when its status changes. */
+export function CareerTrack({ status, className = "" }: { status: ApplicationStatus; className?: string }) {
+  const current = TRACK_STAGES.indexOf(status);
 
   return (
-    <div className={`career-track ${className}`} aria-hidden="true">
-      {stops.map((stop, index) => (
-        <Fragment key={stop.stage}>
-          {index > 0 && (
-            <span
-              className="career-track-line"
-              data-state={stop.state === "passed" || stop.state === "current" ? "passed" : "upcoming"}
-            />
-          )}
-          <span
-            className="career-track-stop"
-            data-state={stop.state}
-            data-outcome={status === "Offer" ? "offer" : undefined}
-            title={stop.stage}
-          />
-        </Fragment>
-      ))}
-    </div>
-  );
-}
-
-export function StatusChip({ status }: { status: ApplicationStatus }) {
-  return (
-    <span className={`app-chip app-chip-${statusTone(status)}`}>
-      {isClosedStatus(status) && <span aria-hidden="true">■</span>}
-      {status}
-    </span>
-  );
-}
-
-/** Track plus readable status, for list rows. */
-export function ApplicationProgress({ status }: { status: ApplicationStatus }) {
-  return (
-    <div className="flex min-w-0 flex-col gap-2">
-      <StatusChip status={status} />
-      <CareerTrack status={status} className="w-full max-w-44" />
+    <div className={`career-track ${className}`} style={{ "--at": current / (TRACK_STAGES.length - 1) } as CSSProperties} aria-hidden="true">
+      {TRACK_STAGES.map((stage, index) => <i key={stage} data-passed={index <= current} />)}
+      <b />
     </div>
   );
 }

@@ -1,3 +1,5 @@
+import { demoRequest, isDemo } from "@/lib/demo";
+
 export const API_BASE_URL =
   process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:8000";
 
@@ -126,6 +128,8 @@ export async function apiRequest<T>(
   path: string,
   { token, headers, ...options }: ApiRequestOptions = {},
 ): Promise<T> {
+  // The demo answers in the browser; nothing is sent to the server.
+  if (isDemo()) return demoRequest<T>(options.method ?? "GET", path, options.body, options.signal);
   try {
     const method = (options.method ?? "GET").toUpperCase();
     const requiresCsrf = !["GET", "HEAD", "OPTIONS", "TRACE"].includes(method);
@@ -302,6 +306,7 @@ export function saveResumeDocument(token: string, id: string | null, metadata: R
 }
 
 export async function downloadResumeFile(token: string, id: string) {
+  if (isDemo()) throw new Error("Files can't be downloaded in the demo.");
   const response = await fetch(`${API_BASE_URL}/resumes/${id}/download`, {
     cache: "no-store",
     credentials: "include",

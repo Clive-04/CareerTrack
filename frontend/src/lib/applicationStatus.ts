@@ -54,36 +54,3 @@ export function isInterviewStage(status: ApplicationStatus) {
   return status === "Interview" || status === "Final interview";
 }
 
-/** Applications still moving forward (not offered, rejected, or withdrawn). */
-export function isActiveStatus(status: ApplicationStatus) {
-  return status !== "Offer" && !isClosedStatus(status);
-}
-
-export type StatusTone = "neutral" | "active" | "success" | "closed" | "danger";
-
-export function statusTone(status: ApplicationStatus): StatusTone {
-  if (status === "Offer") return "success";
-  if (status === "Rejected") return "danger";
-  if (status === "Withdrawn") return "closed";
-  if (status === "Saved") return "neutral";
-  return "active";
-}
-
-export type TrackStopState = "passed" | "current" | "upcoming" | "ended";
-
-export function getTrackStops(status: ApplicationStatus) {
-  if (isClosedStatus(status)) {
-    // The furthest stage reached before closing is not stored, so the track
-    // shows a single closing stop rather than inventing progress.
-    return TRACK_STAGES.map((stage, index) => ({
-      stage,
-      state: (index === TRACK_STAGES.length - 1 ? "ended" : "upcoming") as TrackStopState,
-    }));
-  }
-
-  const currentIndex = TRACK_STAGES.indexOf(status);
-  return TRACK_STAGES.map((stage, index) => ({
-    stage,
-    state: (index < currentIndex ? "passed" : index === currentIndex ? "current" : "upcoming") as TrackStopState,
-  }));
-}

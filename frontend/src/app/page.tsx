@@ -1,37 +1,70 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, type CSSProperties } from "react";
+import { useCallback, useEffect, useRef, useState, type CSSProperties } from "react";
 import { useRouter } from "next/navigation";
 import { useAuth } from "@/components/AuthProvider";
-import BrandLogo from "@/components/BrandLogo";
-import { CareerTrack, StatusChip } from "@/components/CareerTrack";
-import type { ApplicationStatus } from "@/lib/applicationStatus";
+import BrandMark from "@/components/BrandMark";
+import { Closing, Footer, MatchSteps, Rise, Tour } from "@/components/LandingSections";
+import ScoreRing from "@/components/ScoreRing";
+import { TRACK_STAGES } from "@/lib/applicationStatus";
 
-const exampleApplications: { position: string; company: string; status: ApplicationStatus; note: string }[] = [
-  { position: "Frontend Developer", company: "Example Studio", status: "Final interview", note: "Panel on Thursday, 10:00" },
-  { position: "Associate Software Engineer", company: "Sample Systems", status: "Assessment", note: "Take-home due Friday" },
-  { position: "UI Developer", company: "Demo Labs", status: "Applied", note: "Resume match 82/100" },
-];
+const LAST_STAGE = TRACK_STAGES.length - 1;
+const STEP_MS = 800;
+const reducedMotion = () => matchMedia("(prefers-reduced-motion: reduce)").matches;
 
-const features = [
-  {
-    title: "Saved jobs with the full posting",
-    description: "Keep the description, salary, and link together, so you can still read the original requirements after the listing closes.",
-  },
-  {
-    title: "Applications that move by stage",
-    description: "Saved, applied, assessment, interview, final interview, offer. Change the stage in one step and see where everything stands.",
-  },
-  {
-    title: "Resume analysis on request",
-    description: "Compare a resume with a saved job using Gemini. You’ll see the match, the gaps, and when an analysis is out of date.",
-  },
-  {
-    title: "Interviews in one schedule",
-    description: "Dates, formats, meeting links, and notes for each conversation, next to the application they belong to.",
-  },
-];
+/** An example application that moves from Saved to Offer, one stage at a time. */
+function LiveTrack() {
+  const [at, setAt] = useState(0);
+  const timers = useRef<number[]>([]);
+
+  const play = useCallback(() => {
+    timers.current.splice(0).forEach(clearTimeout);
+    if (reducedMotion()) {
+      setAt(LAST_STAGE);
+      return;
+    }
+    setAt(0);
+    TRACK_STAGES.slice(1).forEach((_, index) => timers.current.push(window.setTimeout(setAt, (index + 1) * STEP_MS, index + 1)));
+  }, []);
+
+  useEffect(() => {
+    // A hidden tab waits, so the move is seen when the page is.
+    const begin = () => {
+      if (document.hidden) return;
+      document.removeEventListener("visibilitychange", begin);
+      // Kept with the step timers, so a Replay inside the delay cancels it.
+      timers.current.push(window.setTimeout(play, reducedMotion() ? 0 : 400));
+    };
+    document.addEventListener("visibilitychange", begin);
+    begin();
+    const pending = timers.current;
+    return () => {
+      document.removeEventListener("visibilitychange", begin);
+      pending.forEach(clearTimeout);
+    };
+  }, [play]);
+
+  return (
+    <div className="landing-live" style={{ "--at": at } as CSSProperties}>
+      <p className="landing-live-title" aria-hidden="true">Example: one application</p>
+      <div className="landing-live-track">
+        <ol aria-label="Example: Spotify moves from Saved to Offer">
+          {TRACK_STAGES.map((stage, index) => (
+            <li key={stage} data-hit={index <= at} data-current={index === at}>
+              <i aria-hidden="true" />
+              <span>{stage}</span>
+            </li>
+          ))}
+        </ol>
+        <b className="landing-token" aria-hidden="true" data-won={at === LAST_STAGE}>
+          {at === LAST_STAGE ? "Offer from Spotify" : "Spotify"}
+        </b>
+      </div>
+      <button type="button" className="landing-replay" aria-label="Replay example" onClick={play}>Replay</button>
+    </div>
+  );
+}
 
 export default function LandingPage() {
   const router = useRouter();
@@ -41,8 +74,6 @@ export default function LandingPage() {
     if (!isLoading && user) router.replace("/dashboard");
   }, [isLoading, router, user]);
 
-  // The landing page is public, so it renders while the session check runs.
-  // Signed-in visitors are redirected to their workspace.
   if (user) {
     return (
       <main className="app-shell flex min-h-screen items-center justify-center p-6">
@@ -55,101 +86,74 @@ export default function LandingPage() {
   }
 
   return (
-    <div className="min-h-screen bg-[var(--paper)] text-slate-800">
+    <div className="min-h-screen">
       <a href="#landing-content" className="app-skip-link">Skip to main content</a>
 
-      <header className="border-b border-slate-200 bg-white">
-        <div className="mx-auto flex h-16 max-w-6xl items-center justify-between gap-4 px-4 sm:px-6">
-          <Link href="/" className="flex items-center gap-2.5" aria-label="CareerTrack home">
-            <BrandLogo className="h-8 w-8" priority />
-            <span className="text-lg font-semibold text-slate-900">CareerTrack</span>
+      <header className="app-band landing-band-top">
+        <div className="landing-wrap landing-bar">
+          <Link href="/" className="landing-logo font-display" aria-label="CareerTrack home">
+            <BrandMark tone="white" draw className="h-9 w-9" />
+            CareerTrack
           </Link>
-          <nav aria-label="Account" className="flex items-center gap-2">
-            <Link href="/login" className="app-button-ghost app-button-compact">Sign in</Link>
-            <Link href="/register" aria-label="Create account" className="app-button-primary app-button-compact">
-              Create account
-            </Link>
-          </nav>
+          <Link href="/login" className="landing-button">Sign in</Link>
         </div>
       </header>
 
       <main id="landing-content" tabIndex={-1} className="outline-none">
-        <section className="mx-auto grid max-w-6xl gap-12 px-4 py-14 sm:px-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.05fr)] lg:items-center lg:py-20">
-          <div className="app-hero-enter" style={{ "--i": 0 } as CSSProperties}>
-            <h1 className="font-display max-w-xl text-[2.5rem] leading-[1.1] text-slate-900 sm:text-[3.25rem]">
-              Organize your job search, one stage at a time.
-            </h1>
-            <p className="mt-5 max-w-lg text-lg leading-8 text-slate-600">
-              CareerTrack is a private workspace for the roles you’re pursuing, the applications you’ve sent, your resumes, and your interviews.
-            </p>
-            <div className="mt-8 flex flex-col gap-3 sm:flex-row">
-              <Link href="/register" className="app-button-primary !min-h-12 !px-6 !text-base">Create a free account</Link>
-              <Link href="/login" className="app-button-secondary !min-h-12 !px-6 !text-base">Sign in</Link>
+        <section className="app-band landing-band" aria-labelledby="landing-title">
+          <div className="landing-wrap landing-hero">
+            <div>
+              <h1 id="landing-title" className="font-display">Organize your job search, in focus.</h1>
+              <p className="landing-intro">One private place for your jobs, applications, resumes and interviews.</p>
+              <div className="landing-actions">
+                <Link href="/demo" className="landing-button" data-main>Try the demo</Link>
+                <Link href="/register" className="landing-button">Create account</Link>
+              </div>
+              <p className="landing-note">The demo needs no account and saves nothing.</p>
             </div>
-          </div>
-
-          {/* Illustrative example of the applications view, built from the real components. */}
-          <figure className="app-hero-enter app-surface overflow-hidden" style={{ "--i": 1 } as CSSProperties}>
-            <figcaption className="flex items-center justify-between border-b border-slate-200 px-5 py-3 text-sm">
-              <span className="font-semibold text-slate-900">Applications</span>
-              <span className="text-slate-500">Example</span>
-            </figcaption>
-            <ul className="divide-y divide-slate-200">
-              {exampleApplications.map((application) => (
-                <li key={application.position} className="grid grid-cols-1 gap-3 px-5 py-4 sm:grid-cols-[minmax(0,1fr)_11rem] sm:items-center">
-                  <div className="min-w-0">
-                    <p className="truncate font-medium text-slate-900">{application.position}</p>
-                    <p className="truncate text-sm text-slate-500">{application.company} · {application.note}</p>
-                  </div>
-                  <div className="flex flex-col gap-1.5">
-                    <StatusChip status={application.status} />
-                    <CareerTrack status={application.status} className="w-full" />
-                  </div>
-                </li>
-              ))}
-            </ul>
-          </figure>
-        </section>
-
-        <section aria-labelledby="features-title" className="border-y border-slate-200 bg-white">
-          <div className="mx-auto max-w-6xl px-4 py-16 sm:px-6">
-            <h2 id="features-title" className="font-display max-w-xl text-[1.75rem] leading-tight text-slate-900 sm:text-[2.125rem]">
-              What you can keep track of
-            </h2>
-            <dl className="mt-10 grid gap-x-12 gap-y-8 md:grid-cols-2">
-              {features.map((feature) => (
-                <div key={feature.title} className="border-l-2 border-cyan-600 pl-5">
-                  <dt className="text-[1.1875rem] font-semibold text-slate-900">{feature.title}</dt>
-                  <dd className="mt-2 max-w-[60ch] leading-7 text-slate-600">{feature.description}</dd>
-                </div>
-              ))}
-            </dl>
+            <LiveTrack />
           </div>
         </section>
 
-        <section aria-labelledby="privacy-title" className="mx-auto max-w-6xl px-4 py-16 sm:px-6">
-          <div className="grid gap-8 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] lg:items-start">
-            <h2 id="privacy-title" className="font-display text-[1.75rem] leading-tight text-slate-900 sm:text-[2.125rem]">
-              Private to your account
-            </h2>
-            <div className="space-y-4 leading-7 text-slate-600">
-              <p>
-                CareerTrack is a personal tracker, not a job board. Your jobs, applications, resumes, and interviews are visible only to you when you’re signed in.
-              </p>
-              <p>
-                Resume text is sent to Gemini only when you start an analysis. Uploaded files are stored privately and can be deleted at any time.
-              </p>
-            </div>
-          </div>
-        </section>
-      </main>
-
-      <footer className="border-t border-slate-200 bg-white">
-        <div className="mx-auto flex max-w-6xl flex-col gap-3 px-4 py-6 text-sm text-slate-500 sm:flex-row sm:items-center sm:justify-between sm:px-6">
-          <span className="flex items-center gap-2"><BrandLogo className="h-5 w-5" /> CareerTrack</span>
-          <Link href="/register" className="app-button-text">Create a free account</Link>
+        <div className="landing-wrap">
+          <Rise className="landing-cards">
+            <section className="landing-sage">
+              <ol className="landing-dots" aria-hidden="true">
+                {TRACK_STAGES.map((stage) => <li key={stage} />)}
+              </ol>
+              <h2 className="font-display">Every stage, clearly tracked</h2>
+              <p>Follow each application from saved to offer on one line.</p>
+            </section>
+            <section className="landing-cobalt">
+              <span className="sr-only">Example match score:</span>
+              <ScoreRing score={84} />
+              <h2 className="font-display">See what your resume proves</h2>
+              <p>Compare it with a job and read the match, requirement by requirement.</p>
+            </section>
+            <section className="landing-gold">
+              <p className="landing-big" aria-hidden="true">2 weeks</p>
+              <h2 className="font-display">Never miss a follow-up</h2>
+              <p>Interviews and two-week reminders come first on your Overview.</p>
+            </section>
+          </Rise>
         </div>
-      </footer>
+
+        <Tour />
+
+        <div className="landing-wrap">
+          <MatchSteps />
+          <Rise>
+          <section className="landing-private" aria-labelledby="private-title">
+            <h2 id="private-title" className="font-display">Private to your account</h2>
+            <p>
+              Only you can see your jobs, resumes and interviews. Resume text goes to Gemini only when you start a comparison, and you can delete your files at any time.
+            </p>
+          </section>
+          </Rise>
+        </div>
+        <Closing />
+      </main>
+      <Footer />
     </div>
   );
 }

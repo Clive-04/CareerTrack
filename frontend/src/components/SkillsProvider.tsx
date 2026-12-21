@@ -7,7 +7,7 @@ export type SkillCategory = "Programming" | "Frameworks" | "Databases" | "Tools"
 export type Skill = { id: string; name: string; category: SkillCategory; proficiency: Proficiency; yearsExperience: number; notes: string };
 type ContextValue = { skills: Skill[]; isLoading: boolean; error: string; createSkill: (input: Omit<Skill, "id">) => Promise<void>; updateSkill: (id: string, input: Omit<Skill, "id">) => Promise<void>; deleteSkill: (id: string) => Promise<void> };
 const Context = createContext<ContextValue | null>(null);
-function mapSkill(item: ApiSkill): Skill { return { id: item.id, name: item.name, category: item.category as SkillCategory, proficiency: item.proficiency as Proficiency, yearsExperience: item.years_experience, notes: item.notes }; }
+export function mapSkill(item: ApiSkill): Skill { return { id: item.id, name: item.name, category: item.category as SkillCategory, proficiency: item.proficiency as Proficiency, yearsExperience: item.years_experience, notes: item.notes }; }
 function payload(input: Omit<Skill, "id">) { return { name: input.name, category: input.category, proficiency: input.proficiency, years_experience: input.yearsExperience, notes: input.notes }; }
 export default function SkillsProvider({ children }: { children: ReactNode }) {
   const { token } = useAuth();

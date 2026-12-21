@@ -1,8 +1,4 @@
-import type { Application } from "@/components/ApplicationsProvider";
 import type { Job } from "@/components/JobsProvider";
-import { APPLICATION_STATUSES } from "@/lib/applicationStatus";
-
-export const PIPELINE_STATUSES = APPLICATION_STATUSES;
 
 export function getAiDashboardInsights(jobs: Job[]) {
   const analyzedJobs = jobs.filter((job) => job.latestAnalysisScore !== null);
@@ -18,15 +14,4 @@ export function getAiDashboardInsights(jobs: Job[]) {
     strongestMatch,
     notAnalyzedCount: jobs.length - analyzedJobs.length,
   };
-}
-
-export function getApplicationPipeline(applications: Application[]) {
-  return PIPELINE_STATUSES.map((status) => {
-    const count = applications.filter((application) => application.status === status).length;
-    return {
-      status,
-      count,
-      percentage: applications.length ? Math.round((count / applications.length) * 100) : 0,
-    };
-  });
 }

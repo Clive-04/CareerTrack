@@ -67,7 +67,7 @@ function formatSalary(salaryMin: number | null, salaryMax: number | null) {
   return formatAmount(salaryMin ?? salaryMax ?? 0);
 }
 
-function mapApiJob(job: ApiJob): Job {
+export function mapApiJob(job: ApiJob): Job {
   return {
     id: job.id,
     company: job.company,

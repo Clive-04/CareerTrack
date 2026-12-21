@@ -20,9 +20,9 @@ export type ActionMenuItem =
 export default function ActionMenu({
   label,
   items,
-  buttonClassName = "app-icon-button app-icon-button-ghost",
+  buttonClassName = "app-icon-button",
   buttonContent,
-  menuClassName = "right-0 top-full mt-1",
+  menuClassName = "right-0 top-full mt-1.5",
   header,
 }: {
   label: string;

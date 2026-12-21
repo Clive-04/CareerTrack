@@ -58,7 +58,7 @@ type ApplicationsContextValue = {
 const ApplicationsContext =
   createContext<ApplicationsContextValue | null>(null);
 
-function mapApplication(
+export function mapApplication(
   application: ApiApplication,
   jobs: ReturnType<typeof useJobs>["jobs"],
   resumes: ReturnType<typeof useResumes>["resumes"],
