@@ -33,14 +33,14 @@ class ResumeResponse(BaseModel):
 class ResumeUpdate(BaseModel):
     model_config = ConfigDict(extra="forbid")
 
-    name: str | None = Field(
+    name: str = Field(
         default=None,
         min_length=1,
         max_length=150,
     )
-    target_role: str | None = Field(default=None, max_length=150)
+    target_role: str = Field(default=None, max_length=150)
     file_name: str | None = Field(default=None, min_length=1, max_length=255)
-    skills: list[ResumeSkill] | None = Field(default=None, max_length=100)
-    notes: str | None = Field(default=None, max_length=20000)
+    skills: list[ResumeSkill] = Field(default=None, max_length=100)
+    notes: str = Field(default=None, max_length=20000)
 
-    is_default: bool | None = None
+    is_default: bool = None

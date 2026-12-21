@@ -218,6 +218,27 @@ class AnalysisRouteTest(unittest.TestCase):
                 analysis.analyze_resume(self.job.id, self.request, Response(), self.owner, self.db)
         self.assertEqual(self.db.query(ResumeAnalysis).count(), 0)
 
+    def test_provider_failure_does_not_start_the_wait(self):
+        with patch.object(analysis, "analyze", side_effect=HTTPException(502, "Unavailable")):
+            with self.assertRaises(HTTPException):
+                analysis.analyze_resume(self.job.id, self.request, Response(), self.owner, self.db)
+        with patch.object(analysis, "analyze", return_value=RESULT):
+            saved = analysis.analyze_resume(self.job.id, self.request, Response(), self.owner, self.db)
+        self.assertEqual(saved.score, 75)
+
+    def test_failed_save_does_not_start_the_wait(self):
+        with patch.object(analysis, "analyze", return_value=RESULT), patch.object(self.db, "commit", side_effect=RuntimeError("save failed")):
+            with self.assertRaises(HTTPException):
+                analysis.analyze_resume(self.job.id, self.request, Response(), self.owner, self.db)
+        self.assertNotIn(str(self.owner.id), analysis._last_requests)
+
+    def test_no_database_transaction_is_held_while_gemini_runs(self):
+        def check_released(*_):
+            self.assertFalse(self.db.in_transaction())
+            return RESULT
+        with patch.object(analysis, "analyze", side_effect=check_released):
+            analysis.analyze_resume(self.job.id, self.request, Response(), self.owner, self.db)
+
     def test_short_reviewed_description_is_blocked(self):
         request = self.request.model_copy(update={"job_description": "Short description"})
         with patch.object(analysis, "analyze") as send:

@@ -98,6 +98,9 @@ def register_user(
         last_name=new_user.last_name,
     )
 
+ACCOUNT_LOGIN_LIMIT = 20
+
+
 @router.post("/login", response_model=SessionResponse)
 def login_user(
     user_data: UserLogin,
@@ -106,8 +109,14 @@ def login_user(
     db: Session = Depends(get_db),
 ):
     client = request.client.host if request.client else "unknown"
-    key = f"login:{client}:{private_identifier(str(user_data.email))}"
+    account = private_identifier(str(user_data.email))
+    key = f"login:{client}:{account}"
     auth_limiter.check(key, limit=10, window_seconds=300)
+    # Per account too: a spoofed or rotated client address must not reset the limit.
+    # shortcut: anyone who knows an email can lock that login for up to an hour, and the limit
+    # is per process; move to a shared store (e.g. Redis) or a trusted proxy address when this grows.
+    account_key = f"login-account:{account}"
+    auth_limiter.check(account_key, limit=ACCOUNT_LOGIN_LIMIT, window_seconds=3600)
     user = db.scalar(
         select(User).where(func.lower(User.email) == str(user_data.email).lower())
     )
@@ -124,6 +133,7 @@ def login_user(
 
     csrf_token = set_session_cookie(response, create_access_token(str(user.id)))
     auth_limiter.reset(key)
+    auth_limiter.reset(account_key)
 
     return session_response(user, csrf_token)
 

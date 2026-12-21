@@ -20,7 +20,7 @@ class ApplicationUpdate(BaseModel):
     model_config = ConfigDict(extra="forbid")
 
     resume_id: UUID | None = None
-    status: ApplicationStatus | None = None
+    status: ApplicationStatus = None
     date_applied: date | None = None
     notes: str | None = Field(default=None, max_length=10000)
 

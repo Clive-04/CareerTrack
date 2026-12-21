@@ -40,10 +40,6 @@ class SlidingWindowLimiter:
         with self._lock:
             self._attempts.pop(key, None)
 
-    def clear(self) -> None:
-        with self._lock:
-            self._attempts.clear()
-
 
 def private_identifier(value: str) -> str:
     return sha256(value.strip().casefold().encode("utf-8")).hexdigest()

@@ -1,4 +1,5 @@
 import json
+import logging
 from pathlib import Path
 from urllib.parse import quote
 from uuid import UUID
@@ -19,6 +20,15 @@ router = APIRouter(
     prefix="/resumes",
     tags=["Resumes"],
 )
+logger = logging.getLogger(__name__)
+
+
+def remove_after_commit(key: str) -> None:
+    # The change is already saved; a leftover file must not turn it into an error.
+    try:
+        remove_file(key)
+    except (HTTPException, OSError):
+        logger.warning("Could not delete a replaced or deleted resume file.")
 
 
 def to_response(resume: Resume) -> ResumeResponse:
@@ -26,7 +36,7 @@ def to_response(resume: Resume) -> ResumeResponse:
         extraction_status=("ready" if resume.parsed_text else "pending" if resume.parsed_text is None else "unavailable"),
         id=str(resume.id), name=resume.name, target_role=resume.target_role,
         file_name=resume.file_name,
-        skills=json.loads(resume.skills_json or "[]"), notes=resume.notes or "",
+        skills=json.loads(resume.skills_json or "[]") or [], notes=resume.notes or "",
         is_default=resume.is_default, created_at=resume.created_at,
         updated_at=resume.updated_at,
         has_file=has_file(resume.file_path),
@@ -77,7 +87,7 @@ def save_document(metadata: str, file: UploadFile | None, user: User, db: Sessio
             remove_file(key)
         raise
     if key and old_key:
-        remove_file(old_key)
+        remove_after_commit(old_key)
     db.refresh(resume)
     return to_response(resume)
 
@@ -294,6 +304,6 @@ def delete_resume(
     file_key = resume.file_path
     db.delete(resume)
     db.commit()
-    remove_file(file_key)
+    remove_after_commit(file_key)
 
     return None

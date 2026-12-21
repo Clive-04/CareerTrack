@@ -93,7 +93,6 @@
   --dur-fast: 180ms;
   --dur-panel: 300ms;
   --dur-page: 420ms;
-  --stagger: 60ms;
   --shift: 12px;
   --dur-feedback: var(--dur-instant);
   --dur-expand: var(--dur-fast);
@@ -217,10 +216,6 @@ html[data-page="skills"], [data-tone="skills"] { --page: #bfdccb; --page-ink: #1
   .font-serif-tall {
     font-family: var(--font-instrument-serif), Georgia, serif;
     letter-spacing: -0.015em;
-  }
-
-  .font-mono-num {
-    font-variant-numeric: tabular-nums;
   }
 
   /* ---------- Layout primitives ---------- */
@@ -804,12 +799,6 @@ html[data-page="skills"], [data-tone="skills"] { --page: #bfdccb; --page-ink: #1
     background: var(--surface);
   }
 
-  .app-surface-inset {
-    border: 1px solid var(--rule);
-    border-radius: 14px;
-    background: var(--surface-inset);
-  }
-
   .app-bento {
     border-radius: var(--radius-bento);
     transition: transform 320ms var(--ease-spring), box-shadow 320ms var(--ease-spring), border-color 220ms ease;
@@ -935,7 +924,6 @@ html[data-page="skills"], [data-tone="skills"] { --page: #bfdccb; --page-ink: #1
     line-height: 1.25;
   }
 
-  .app-input,
   .form-input,
   .auth-input {
     width: 100%;
@@ -948,11 +936,9 @@ html[data-page="skills"], [data-tone="skills"] { --page: #bfdccb; --page-ink: #1
     transition: border-color var(--dur-feedback) ease, box-shadow var(--dur-feedback) ease;
   }
 
-  .app-input::placeholder,
   .form-input::placeholder,
   .auth-input::placeholder { color: var(--text-subtle); }
 
-  .app-input[aria-invalid="true"],
   .form-input[aria-invalid="true"],
   .auth-input[aria-invalid="true"] { border-color: var(--danger); }
 
@@ -979,10 +965,7 @@ html[data-page="skills"], [data-tone="skills"] { --page: #bfdccb; --page-ink: #1
   .app-button-light,
   .app-button-ghost-dark,
   .app-button-amber,
-  .app-button-mint,
-  .app-button-danger,
-  .app-button-danger-outline,
-  .app-button-ghost {
+  .app-button-danger {
     display: inline-flex;
     min-height: 2.5rem;
     align-items: center;
@@ -1079,29 +1062,6 @@ html[data-page="skills"], [data-tone="skills"] { --page: #bfdccb; --page-ink: #1
     transform: translateY(-1px);
   }
 
-  .app-button-mint {
-    border-color: var(--bento-pine);
-    background: var(--bento-pine);
-    color: #ffffff;
-  }
-
-  .app-button-mint:hover {
-    background: #1d4b3b;
-    transform: translateY(-1px);
-  }
-
-  /* Bordered subtle ghost so no workflow button looks invisible */
-  .app-button-ghost {
-    border-color: var(--rule);
-    background: var(--surface-soft);
-    color: var(--ink);
-  }
-
-  .app-button-ghost:hover {
-    border-color: var(--border-strong);
-    background: #e2dccd;
-  }
-
   /* Tier 4: Destructive */
   .app-button-danger {
     border-color: #b42318;
@@ -1111,27 +1071,13 @@ html[data-page="skills"], [data-tone="skills"] { --page: #bfdccb; --page-ink: #1
 
   .app-button-danger:hover { background: #912018; transform: translateY(-1px); }
 
-  .app-button-danger-outline {
-    border-color: var(--danger-border);
-    background: var(--danger-soft);
-    color: var(--danger);
-  }
-
-  .app-button-danger-outline:hover {
-    border-color: #f87171;
-    background: #fee2e2;
-  }
-
   .app-button-primary:not(:disabled):active,
   .app-button-tonal:not(:disabled):active,
   .app-button-secondary:not(:disabled):active,
   .app-button-light:not(:disabled):active,
   .app-button-ghost-dark:not(:disabled):active,
   .app-button-amber:not(:disabled):active,
-  .app-button-mint:not(:disabled):active,
   .app-button-danger:not(:disabled):active,
-  .app-button-danger-outline:not(:disabled):active,
-  .app-button-ghost:not(:disabled):active,
   .app-icon-button:not(:disabled):active { transform: scale(0.96); }
 
   .app-button-compact {
@@ -1173,10 +1119,7 @@ html[data-page="skills"], [data-tone="skills"] { --page: #bfdccb; --page-ink: #1
   .app-button-tonal:disabled,
   .app-button-secondary:disabled,
   .app-button-amber:disabled,
-  .app-button-mint:disabled,
   .app-button-danger:disabled,
-  .app-button-danger-outline:disabled,
-  .app-button-ghost:disabled,
   .app-button-text:disabled,
   .app-expand-control:disabled,
   .app-icon-button:disabled {
@@ -1581,17 +1524,6 @@ html[data-page="skills"], [data-tone="skills"] { --page: #bfdccb; --page-ink: #1
     color: #6b4104;
   }
 
-  .app-filter-summary {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    justify-content: space-between;
-    gap: 0.75rem;
-    margin-top: 1rem;
-    color: var(--text-muted);
-    font-size: 0.875rem;
-  }
-
   .app-loading-state {
     display: inline-flex;
     align-items: center;
@@ -1771,11 +1703,6 @@ html[data-page="skills"], [data-tone="skills"] { --page: #bfdccb; --page-ink: #1
 
   /* ---------- Motion & Entrance ---------- */
 
-  [data-entrance="play"] .app-enter {
-    animation: app-enter var(--dur-page) var(--ease-spring) both;
-    animation-delay: calc(var(--i, 0) * var(--stagger));
-  }
-
   .app-item-new {
     /* backwards, not both: a lasting transform would put the row's menu under the next row */
     animation: app-item-new 420ms var(--ease-spring) backwards;
@@ -1798,11 +1725,6 @@ html[data-page="skills"], [data-tone="skills"] { --page: #bfdccb; --page-ink: #1
   @keyframes app-field-rise { from { opacity: 0; transform: translateY(12px); } }
   @keyframes app-page-out { to { opacity: 0; transform: translateX(calc(var(--dir, 1) * -36px)); } }
   @keyframes app-page-in { from { opacity: 0; transform: translateX(calc(var(--dir, 1) * 48px)); } }
-
-  @keyframes app-enter {
-    from { opacity: 0; transform: translateY(var(--shift)); }
-    to { opacity: 1; transform: translateY(0); }
-  }
 
   @keyframes app-bento-in {
     from { opacity: 0; transform: translateY(18px) scale(0.985); }

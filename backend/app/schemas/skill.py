@@ -20,10 +20,10 @@ class SkillUpdate(BaseModel):
         min_length=1,
         max_length=100,
     )
-    category: str | None = Field(default=None, max_length=50)
-    proficiency: str | None = Field(default=None, max_length=30)
-    years_experience: float | None = Field(default=None, ge=0, le=60)
-    notes: str | None = Field(default=None, max_length=10000)
+    category: str = Field(default=None, max_length=50)
+    proficiency: str = Field(default=None, max_length=30)
+    years_experience: float = Field(default=None, ge=0, le=60)
+    notes: str = Field(default=None, max_length=10000)
 
 class SkillResponse(BaseModel):
     id: str
