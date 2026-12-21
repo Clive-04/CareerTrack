@@ -73,7 +73,7 @@ const frontendStatusByBackendStatus: Record<string, InterviewStatus> = {
   CANCELLED: "Cancelled",
 };
 
-function mapInterview(
+export function mapInterview(
   interview: ApiInterview,
   applications: Application[],
 ): Interview {

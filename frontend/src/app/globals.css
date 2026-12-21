@@ -99,11 +99,11 @@
   --dur-expand: var(--dur-fast);
 }
 
-html[data-page="jobs"] { --page: #1e3369; --page-ink: #ffffff; --page-soft: #c3d0f2; --page-hot: #f3c95b; }
-html[data-page="applications"] { --page: #f3c95b; --page-ink: #171614; --page-soft: #54430f; --page-hot: #15382c; }
-html[data-page="interviews"] { --page: #c9d6f2; --page-ink: #15224a; --page-soft: #3d4a73; --page-hot: #1e3369; }
-html[data-page="resumes"] { --page: #dccfb2; --page-ink: #171614; --page-soft: #544b36; --page-hot: #15382c; }
-html[data-page="skills"] { --page: #bfdccb; --page-ink: #12301f; --page-soft: #33523f; --page-hot: #15382c; }
+html[data-page="jobs"], [data-tone="jobs"] { --page: #1e3369; --page-ink: #ffffff; --page-soft: #c3d0f2; --page-hot: #f3c95b; }
+html[data-page="applications"], [data-tone="applications"] { --page: #f3c95b; --page-ink: #171614; --page-soft: #54430f; --page-hot: #15382c; }
+html[data-page="interviews"], [data-tone="interviews"] { --page: #c9d6f2; --page-ink: #15224a; --page-soft: #3d4a73; --page-hot: #1e3369; }
+html[data-page="resumes"], [data-tone="resumes"] { --page: #dccfb2; --page-ink: #171614; --page-soft: #544b36; --page-hot: #15382c; }
+html[data-page="skills"], [data-tone="skills"] { --page: #bfdccb; --page-ink: #12301f; --page-soft: #33523f; --page-hot: #15382c; }
 
 @theme inline {
   --color-background: var(--paper);
@@ -310,7 +310,6 @@ html[data-page="skills"] { --page: #bfdccb; --page-ink: #12301f; --page-soft: #3
   .landing-band-top :focus-visible, .landing-band :focus-visible { outline: 2px solid #ffffff; outline-offset: 3px; }
   .landing-bar { display: flex; align-items: center; justify-content: space-between; gap: 1rem; }
   .landing-logo { display: inline-flex; min-height: 2.75rem; align-items: center; gap: 0.625rem; font-size: 1.25rem; font-weight: 700; }
-  .landing-logo i { display: grid; width: 2.25rem; height: 2.25rem; place-items: center; border-radius: 10px; background: #ffffff; color: var(--bento-pine); font-style: normal; }
 
   .landing-button { display: inline-flex; min-height: 3rem; white-space: nowrap; align-items: center; justify-content: center; border: 1.5px solid #7fa08f; border-radius: 999px; padding: 0.625rem 1.5rem; color: #ffffff; font-size: 0.9375rem; font-weight: 600; transition: transform 200ms var(--ease-spring), background-color 200ms ease; }
   .landing-button:hover { background: rgb(255 255 255 / 10%); }
@@ -338,10 +337,17 @@ html[data-page="skills"] { --page: #bfdccb; --page-ink: #12301f; --page-soft: #3
   .landing-live li[data-hit="true"] i { border-color: var(--bento-pine); background: var(--bento-pine); }
   .landing-live li + li::before { content: ""; position: absolute; top: calc(var(--row) / -2); left: 9px; width: 2px; height: var(--row); background: var(--rule); transition: background-color 300ms ease; }
   .landing-live li[data-hit="true"] + li[data-hit="true"]::before { background: var(--bento-pine); }
-  .landing-live em { color: var(--muted); font-size: 0.875rem; font-style: normal; font-weight: 400; }
-  .landing-live li[data-current="true"] em { visibility: hidden; }
-  .landing-token { position: absolute; top: calc(1.5rem + (var(--row) - 36px) / 2); right: 1.375rem; display: grid; height: 36px; place-items: center; border-radius: 999px; background: var(--bento-pine); padding: 0 0.9375rem; color: #ffffff; font-size: 0.875rem; font-weight: 600; transform: translateY(calc(var(--at) * var(--row))); transition: transform 600ms var(--ease-spring), background-color 400ms ease, color 400ms ease; }
+  .landing-live-title { margin-bottom: 0.5rem; color: var(--muted); font-size: 0.875rem; font-weight: 600; }
+  .landing-live-track { position: relative; }
+  .landing-token { position: absolute; top: calc((var(--row) - 36px) / 2); right: 0; display: grid; height: 36px; place-items: center; border-radius: 999px; background: var(--bento-pine); padding: 0 0.9375rem; color: #ffffff; font-size: 0.875rem; font-weight: 600; transform: translateY(calc(var(--at) * var(--row))); transition: transform 600ms var(--ease-spring), background-color 400ms ease, color 400ms ease; }
   .landing-token[data-won="true"] { background: var(--bento-gold); color: var(--ink); }
+  /* The mark draws itself once: line first, then the middle dot, then the marigold end. */
+  .app-brand-mark[data-draw] path { stroke-dasharray: 1; animation: app-mark-line 700ms var(--ease-out) backwards; }
+  .app-brand-mark[data-draw] circle { transform-box: fill-box; transform-origin: center; animation: app-dot-pop 320ms var(--ease-spring) backwards; }
+  .app-brand-mark[data-draw] circle:nth-of-type(2) { animation-delay: 350ms; }
+  .app-brand-mark[data-draw] circle:nth-of-type(3) { animation-delay: 700ms; }
+  @keyframes app-mark-line { from { stroke-dashoffset: 1; } }
+
   .app-sample-label { display: inline-block; margin-bottom: 0.75rem; border-radius: 999px; background: var(--bento-gold); padding: 0.25rem 0.75rem; color: var(--ink); font-size: 0.8125rem; font-weight: 600; }
 
   .landing-live :focus-visible { outline-color: var(--bento-pine); }
@@ -349,11 +355,11 @@ html[data-page="skills"] { --page: #bfdccb; --page-ink: #12301f; --page-soft: #3
   .landing-replay:hover { border-color: var(--bento-pine); }
   @media (max-width: 639px) {
     .landing-live { --row: 50px; padding: 1.125rem; }
-    .landing-token { top: calc(1.125rem + (var(--row) - 36px) / 2); right: 0.875rem; }
+    .landing-token { top: calc((var(--row) - 36px) / 2); right: 0; }
   }
   @media (max-width: 767px) { .landing-replay { min-height: 2.75rem; } }
 
-  .landing-cards { display: grid; gap: 1rem; margin-top: -4.5rem; }
+  .landing-cards { display: grid; gap: 1rem; margin-top: -4.5rem; margin-bottom: clamp(3rem, 6vw, 5rem); }
   .landing-cards > section { display: flex; min-height: 13.5rem; flex-direction: column; gap: 1.25rem; border-radius: 22px; padding: 1.625rem; }
   .landing-cards h2 { margin-top: auto; font-size: 1.5625rem; line-height: 1.15; }
   .landing-cards h2 + p { margin-top: -0.625rem; font-size: 0.9375rem; line-height: 1.45; }
@@ -376,6 +382,52 @@ html[data-page="skills"] { --page: #bfdccb; --page-ink: #12301f; --page-soft: #3
   .landing-private { max-width: 62ch; padding: 3.5rem 0; }
   .landing-private h2 { margin-bottom: 0.5rem; font-size: 1.5625rem; }
   .landing-private p { color: var(--muted); line-height: 1.6; }
+
+  /* A section rises once as it scrolls into view. data-seen is missing until the browser has checked. */
+  .landing-rise { transition: opacity 600ms var(--ease-out), transform 600ms var(--ease-out); }
+  .landing-rise[data-seen="false"] { opacity: 0; transform: translateY(24px); }
+
+  /* Tour: one band per page in its own color, the page's own drawing beside the text. */
+  .landing-tour-band { padding: 6rem 0; }
+  .landing-tour-grid { display: grid; min-height: 16rem; align-items: center; gap: 2.5rem; }
+  @media (min-width: 900px) {
+    .landing-tour-grid { grid-template-columns: 5fr 7fr; gap: 4rem; }
+    .landing-tour-band[data-flip="true"] .landing-tour-grid { grid-template-columns: 7fr 5fr; }
+    .landing-tour-band[data-flip="true"] .landing-tour-grid > :first-child { order: 2; }
+  }
+  @media (max-width: 639px) { .landing-tour-band { padding: 4rem 0; } }
+  .landing-tour-band h3 { font-size: clamp(2rem, 4vw, 2.75rem); line-height: 1.05; }
+  .landing-tour-band p { max-width: 32ch; margin: 0.75rem 0 1rem; color: var(--page-soft); font-size: 1.0625rem; line-height: 1.5; }
+  .landing-tour-link { display: inline-flex; min-height: 2.75rem; align-items: center; color: var(--page-ink); font-weight: 600; text-decoration: underline; text-decoration-thickness: 1.5px; text-underline-offset: 3px; }
+  .landing-tour-band :focus-visible { outline: 2px solid currentColor; outline-offset: 3px; }
+  /* The drawings are pictures that ignore input, so anything too wide is cut, never scrolled. */
+  .landing-tour-drawing { min-width: 0; min-height: 9rem; overflow: hidden; }
+
+  .landing-steps { padding: 4.5rem 0 1rem; }
+  .landing-steps h2 { font-size: clamp(1.75rem, 3.5vw, 2.25rem); line-height: 1.1; }
+  .landing-steps ol { display: grid; gap: 1.5rem; margin-top: 2rem; }
+  .landing-steps li { border-top: 1.5px solid var(--ink); padding-top: 1rem; }
+  .landing-steps b { display: block; color: var(--bento-pine); font: 400 3.5rem/1 var(--font-instrument-serif), Georgia, serif; }
+  .landing-steps p { max-width: 28ch; margin-top: 0.5rem; font-size: 1.0625rem; line-height: 1.45; }
+  @media (min-width: 768px) { .landing-steps ol { grid-template-columns: repeat(3, 1fr); gap: 2rem; } }
+
+  /* The pine ending mirrors the opening: one more way into the demo, then the footer. */
+  footer.landing-ending { padding-bottom: 2.5rem; }
+  .landing-ending :focus-visible { outline: 2px solid #ffffff; outline-offset: 3px; }
+  .landing-close { padding-top: 6rem; padding-bottom: 4rem; }
+  .landing-close h2 { font-size: clamp(2.25rem, 5vw, 3.5rem); line-height: 1.05; }
+  .landing-close p { margin: 0.875rem 0 1.5rem; color: var(--page-soft); }
+  .landing-footer { display: grid; gap: 1.5rem; border-top: 1px solid rgb(255 255 255 / 15%); padding-top: 2rem; }
+  .landing-footer ul { display: flex; flex-wrap: wrap; gap: 0.25rem 1.5rem; }
+  .landing-footer nav a { display: inline-flex; min-height: 2.75rem; align-items: center; gap: 0.375rem; font-weight: 600; }
+  .landing-footer nav a:hover { text-decoration: underline; text-underline-offset: 3px; }
+  .landing-footer > p { color: #c3d4ca; font-size: 0.875rem; }
+  @media (min-width: 900px) {
+    .landing-footer { grid-template-columns: auto 1fr; align-items: center; }
+    .landing-footer nav { justify-self: end; }
+    .landing-footer > p { grid-column: 1 / -1; }
+  }
+  @media (max-width: 639px) { .landing-footer ul { display: grid; grid-template-columns: 1fr 1fr; } }
 
   /* ---------- Stage line ---------- */
 

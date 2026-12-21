@@ -3,11 +3,15 @@
 import { useEffect } from "react";
 import { startDemo } from "@/lib/demo";
 
+// Only these pages, so a link can never send someone to another site.
+const PAGES = ["dashboard", "jobs", "applications", "interviews", "resumes", "skills"];
+
 /** Starts the demo in this tab, then opens it with a full load so every part reads the sample data. */
 export default function DemoPage() {
   useEffect(() => {
     startDemo();
-    window.location.replace("/dashboard");
+    const to = new URLSearchParams(window.location.search).get("to") ?? "";
+    window.location.replace(`/${PAGES.includes(to) ? to : "dashboard"}`);
   }, []);
 
   return (

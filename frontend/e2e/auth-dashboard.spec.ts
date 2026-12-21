@@ -183,7 +183,7 @@ async function signIn(page: Page) {
 
 test("moves the landing example from Saved to Offer, and replays it", async ({ page }) => {
   await page.goto("/");
-  const track = page.getByRole("list", { name: "Example: Northwind Studio moves from Saved to Offer" });
+  const track = page.getByRole("list", { name: "Example: Spotify moves from Saved to Offer" });
   await expect(track.getByRole("listitem")).toHaveCount(6);
   const token = page.locator(".landing-token");
   await expect(token).toHaveAttribute("data-won", "true", { timeout: 8000 });
@@ -212,13 +212,13 @@ test("runs the demo in the browser only, resets it on reload, and leaves it", as
   const sent: string[] = [];
   page.on("request", (request) => { if (request.url().includes("/api-test")) sent.push(request.url()); });
 
-  await page.getByRole("link", { name: "Try the demo" }).click();
+  await page.getByRole("region", { name: /Organize your job search/ }).getByRole("link", { name: "Try the demo" }).click();
   await expect(page).toHaveURL(/\/dashboard$/);
-  await expect(page.getByRole("heading", { name: "Interview with Northwind Studio" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Interview with Spotify" })).toBeVisible();
 
   if (!isPhone(page)) {
     await followWorkspaceLink(page, "Jobs");
-    const row = page.getByRole("region", { name: "Job list" }).getByRole("button", { name: /Kitebird/ });
+    const row = page.getByRole("region", { name: "Job list" }).getByRole("button", { name: /Canva/ });
     await row.click();
     await page.getByRole("button", { name: "Compare my resume" }).click();
     const dialog = page.getByRole("dialog", { name: "Resume match" });
@@ -232,7 +232,7 @@ test("runs the demo in the browser only, resets it on reload, and leaves it", as
 
     // The sample data lives only in this page, so a reload starts it again.
     await page.reload();
-    const reloaded = page.getByRole("region", { name: "Job list" }).getByRole("button", { name: /Kitebird/ });
+    const reloaded = page.getByRole("region", { name: "Job list" }).getByRole("button", { name: /Canva/ });
     await expect(reloaded).toContainText("Not tracked");
     await expect(reloaded).not.toContainText(/Resume match \d+/);
   }
@@ -248,9 +248,13 @@ test("keeps the landing page public and protects the dashboard", async ({ page }
 
   await expect(page).toHaveURL(/\/$/);
   await expect(page.getByRole("heading", { name: /Organize your job search/ })).toBeVisible();
-  await expect(page.getByRole("link", { name: "Try the demo" })).toHaveAttribute("href", "/demo");
-  await expect(page.getByRole("link", { name: "Sign in" })).toHaveAttribute("href", "/login");
-  await page.getByRole("link", { name: "Create account", exact: true }).click();
+  const hero = page.getByRole("region", { name: /Organize your job search/ });
+  await expect(hero.getByRole("link", { name: "Try the demo" })).toHaveAttribute("href", "/demo");
+  await expect(page.getByRole("banner").getByRole("link", { name: "Sign in" })).toHaveAttribute("href", "/login");
+  const footer = page.getByRole("navigation", { name: "Footer" });
+  await expect(footer.getByRole("link", { name: "Sign in" })).toHaveAttribute("href", "/login");
+  await expect(page.getByRole("link", { name: "Open in the demo" })).toHaveCount(6);
+  await hero.getByRole("link", { name: "Create account", exact: true }).click();
   await expect(page).toHaveURL(/\/register$/);
   await expect(page.getByRole("heading", { name: "Create your account" })).toBeVisible();
   await page.getByRole("navigation", { name: "Account mode" }).getByRole("link", { name: "Sign in" }).click();
@@ -1019,4 +1023,17 @@ test("keeps focus and the Closed section while the list changes", async ({ page 
   await select.selectOption("Rejected");
   await expect(closed.getByRole("article")).toHaveCount(2);
   await expect(page.locator("#workspace-content")).toBeFocused();
+});
+
+test("opens the demo on the page a tour band names, and nowhere else", async ({ page }) => {
+  await page.goto("/");
+  const jobs = page.getByRole("region", { name: "Jobs" });
+  await jobs.scrollIntoViewIfNeeded();
+  await jobs.getByRole("link", { name: "Open in the demo" }).click();
+  await expect(page).toHaveURL(/\/jobs$/);
+
+  await page.goto("/demo?to=https://example.com");
+  await expect(page).toHaveURL(/\/dashboard$/);
+  await page.goto("/demo?to=//example.com");
+  await expect(page).toHaveURL(/\/dashboard$/);
 });

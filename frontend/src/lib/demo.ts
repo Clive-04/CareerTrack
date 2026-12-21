@@ -95,12 +95,12 @@ export function createDemoData(now = new Date()): Db {
 
   // [position, company, location, team, score, stale]
   const jobs: ApiJob[] = ([
-    ["Frontend Engineer", "Northwind Studio", "Remote", "design systems", 84, false],
-    ["Full-Stack Developer", "Harbor Labs", "Austin, TX", "platform", 71, true],
-    ["React Developer", "Fieldstone", "Remote", "product", 76, false],
-    ["UI Engineer", "Juniper Health", "Remote", "patient care", 79, false],
-    ["Software Engineer", "Kitebird", "Denver, CO", "growth", null, false],
-    ["Web Developer", "Larkspur", "Remote", "marketing", 77, false],
+    ["Frontend Engineer", "Spotify", "New York, NY", "design systems", 84, false],
+    ["Full-Stack Developer", "Atlassian", "San Francisco, CA", "platform", 71, true],
+    ["React Developer", "Shopify", "Remote", "product", 76, false],
+    ["UI Engineer", "Duolingo", "Pittsburgh, PA", "learning", 79, false],
+    ["Software Engineer", "Canva", "Remote", "growth", null, false],
+    ["Web Developer", "Figma", "San Francisco, CA", "marketing", 77, false],
   ] as const).map(([position, company, location, team, score, stale], index) => ({
     id: `demo-job-${index}`, company, position, location, employment_type: "Full-time", job_url: null,
     description: description(team), salary_min: 70000 + index * 5000, salary_max: 90000 + index * 5000, created_at: stamp(-30 + index),
@@ -126,8 +126,8 @@ export function createDemoData(now = new Date()): Db {
   if (later.toLocaleDateString("en-CA") !== day(now, 0)) later.setTime(new Date(now).setHours(23, 30, 0, 0));
   const at = (offset: number, time: string) => `${day(now, offset)}T${time}:00`;
   const interviews: ApiInterview[] = ([
-    [0, `${later.toLocaleDateString("en-CA")}T${later.toTimeString().slice(0, 5)}:00`, "Video", "https://meet.example.com/northwind", "SCHEDULED", "Bring two questions about the design system."],
-    [3, at(2, "10:30"), "On-site", "Juniper Health, 4th floor", "SCHEDULED", ""],
+    [0, `${later.toLocaleDateString("en-CA")}T${later.toTimeString().slice(0, 5)}:00`, "Video", "https://meet.example.com/spotify", "SCHEDULED", "Bring two questions about the design system."],
+    [3, at(2, "10:30"), "On-site", "Duolingo, 4th floor", "SCHEDULED", ""],
     [0, at(-5, "10:00"), "Phone", "", "COMPLETED", "Went well; they liked the case study."],
   ] as const).map(([app, scheduledAt, type, location, status, notes], index) => ({
     id: `demo-interview-${index}`, application_id: applications[app].id, scheduled_at: scheduledAt, type,

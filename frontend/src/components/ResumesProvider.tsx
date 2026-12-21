@@ -9,7 +9,7 @@ export type ResumeInput = Omit<Resume, "id" | "extractionStatus" | "hasFile" | "
 type ContextValue = { resumes: Resume[]; extractResume: (id: string) => Promise<void>; isLoading: boolean; error: string; createResume: (input: ResumeInput) => Promise<void>; updateResume: (id: string, input: ResumeInput) => Promise<void>; setAsDefault: (id: string) => Promise<void>; downloadResume: (resume: Resume) => Promise<void>; deleteResume: (id: string) => Promise<void> };
 const ResumesContext = createContext<ContextValue | null>(null);
 
-function mapResume(item: ApiResume): Resume { return { id: item.id, extractionStatus: item.extraction_status, hasFile: item.has_file, name: item.name, targetRole: item.target_role, fileName: item.file_name, updatedAt: item.updated_at.slice(0, 10), skills: item.skills, isDefault: item.is_default, notes: item.notes }; }
+export function mapResume(item: ApiResume): Resume { return { id: item.id, extractionStatus: item.extraction_status, hasFile: item.has_file, name: item.name, targetRole: item.target_role, fileName: item.file_name, updatedAt: item.updated_at.slice(0, 10), skills: item.skills, isDefault: item.is_default, notes: item.notes }; }
 function payload(input: ResumeInput, isDefault = input.isDefault ?? false) { return { name: input.name, target_role: input.targetRole, file_name: input.fileName, skills: input.skills, notes: input.notes, is_default: isDefault }; }
 
 export default function ResumesProvider({ children }: { children: ReactNode }) {

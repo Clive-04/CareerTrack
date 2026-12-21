@@ -17,6 +17,7 @@ import {
   type LucideIcon,
 } from "lucide-react";
 import ActionMenu from "@/components/ActionMenu";
+import BrandMark from "@/components/BrandMark";
 import { useAuth } from "@/components/AuthProvider";
 import { exitDemo, isDemo } from "@/lib/demo";
 
@@ -128,9 +129,7 @@ export default function Sidebar() {
           className="group flex items-center gap-2.5"
           aria-label="CareerTrack overview"
         >
-          <span className="font-display flex h-9 w-9 items-center justify-center rounded-[10px] bg-[#15382c] text-lg font-bold text-[#f7f4ec] transition-transform duration-300 group-hover:-rotate-6 group-hover:scale-105">
-            C
-          </span>
+          <BrandMark className="h-9 w-9 transition-transform duration-300 group-hover:-rotate-6 group-hover:scale-105" />
           <span className="font-display text-[1.25rem] font-bold tracking-tight text-[#171614] max-lg:hidden">
             CareerTrack
           </span>
@@ -171,9 +170,7 @@ export function MobileHeader() {
   return (
     <header className="app-phonebar sticky top-0 z-30 flex h-14 items-center justify-between border-b border-[#dfd9ca] bg-[#f3f0e8]/95 px-4 backdrop-blur-md md:hidden">
       <Link href="/dashboard" className="flex items-center gap-2" aria-label="CareerTrack overview">
-        <span className="font-display flex h-8 w-8 items-center justify-center rounded-lg bg-[#15382c] text-base font-bold text-[#f7f4ec]">
-          C
-        </span>
+        <BrandMark className="h-8 w-8" />
         <span className="font-display text-lg font-bold text-[#171614]">CareerTrack</span>
       </Link>
       <AccountMenu compact />

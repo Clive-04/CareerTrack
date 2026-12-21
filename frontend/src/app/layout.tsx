@@ -41,11 +41,6 @@ export const metadata: Metadata = {
     template: "%s | CareerTrack",
   },
   description: "An editorial workspace for organizing your job search, applications, resumes, interviews, and AI-assisted resume matches.",
-  icons: {
-    icon: [{ url: "/careertrack-logo.png", type: "image/png", sizes: "256x256" }],
-    shortcut: "/careertrack-logo.png",
-    apple: [{ url: "/careertrack-logo.png", sizes: "256x256", type: "image/png" }],
-  },
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {

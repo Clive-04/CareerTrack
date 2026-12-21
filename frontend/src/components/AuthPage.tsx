@@ -1,5 +1,6 @@
 "use client";
 
+import BrandMark from "@/components/BrandMark";
 import Link from "next/link";
 import { useEffect, useState, type FormEvent, type ReactNode } from "react";
 import { useRouter } from "next/navigation";
@@ -124,9 +125,7 @@ export default function AuthPage({ mode }: { mode: AuthMode }) {
             </Link>
 
             <div className="flex items-center gap-2 lg:hidden">
-              <span className="font-display flex h-8 w-8 items-center justify-center rounded-lg bg-[#15382c] text-base font-bold text-[#f7f4ec]">
-                C
-              </span>
+              <BrandMark className="h-8 w-8" />
               <span className="font-display text-lg font-bold text-[#171614]">CareerTrack</span>
             </div>
           </div>
@@ -351,9 +350,7 @@ function AuthBrandPanel({ isRegistering }: { isRegistering: boolean }) {
       />
 
       <div className="relative z-10 flex items-center gap-3">
-        <span className="font-display flex h-10 w-10 items-center justify-center rounded-xl bg-[#f3c95b] text-lg font-bold text-[#171614] shadow-sm">
-          C
-        </span>
+        <BrandMark tone="white" className="h-10 w-10" />
         <span className="font-display text-xl font-bold tracking-tight">CareerTrack</span>
       </div>
 

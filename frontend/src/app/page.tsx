@@ -4,10 +4,11 @@ import Link from "next/link";
 import { useCallback, useEffect, useRef, useState, type CSSProperties } from "react";
 import { useRouter } from "next/navigation";
 import { useAuth } from "@/components/AuthProvider";
+import BrandMark from "@/components/BrandMark";
+import { Closing, Footer, MatchSteps, Rise, Tour } from "@/components/LandingSections";
 import ScoreRing from "@/components/ScoreRing";
 import { TRACK_STAGES } from "@/lib/applicationStatus";
 
-const OTHER_COMPANIES = ["Kitebird", "Fieldstone", "Harbor Labs", "Juniper Health", "", ""];
 const LAST_STAGE = TRACK_STAGES.length - 1;
 const STEP_MS = 800;
 const reducedMotion = () => matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -46,16 +47,20 @@ function LiveTrack() {
 
   return (
     <div className="landing-live" style={{ "--at": at } as CSSProperties}>
-      <ol aria-label="Example: Northwind Studio moves from Saved to Offer">
-        {TRACK_STAGES.map((stage, index) => (
-          <li key={stage} data-hit={index <= at} data-current={index === at}>
-            <i aria-hidden="true" />
-            <span>{stage}</span>
-            <em>{OTHER_COMPANIES[index]}</em>
-          </li>
-        ))}
-      </ol>
-      <b className="landing-token" aria-hidden="true" data-won={at === LAST_STAGE}>Northwind Studio</b>
+      <p className="landing-live-title" aria-hidden="true">Example: one application</p>
+      <div className="landing-live-track">
+        <ol aria-label="Example: Spotify moves from Saved to Offer">
+          {TRACK_STAGES.map((stage, index) => (
+            <li key={stage} data-hit={index <= at} data-current={index === at}>
+              <i aria-hidden="true" />
+              <span>{stage}</span>
+            </li>
+          ))}
+        </ol>
+        <b className="landing-token" aria-hidden="true" data-won={at === LAST_STAGE}>
+          {at === LAST_STAGE ? "Offer from Spotify" : "Spotify"}
+        </b>
+      </div>
       <button type="button" className="landing-replay" aria-label="Replay example" onClick={play}>Replay</button>
     </div>
   );
@@ -87,7 +92,7 @@ export default function LandingPage() {
       <header className="app-band landing-band-top">
         <div className="landing-wrap landing-bar">
           <Link href="/" className="landing-logo font-display" aria-label="CareerTrack home">
-            <i aria-hidden="true">C</i>
+            <BrandMark tone="white" draw className="h-9 w-9" />
             CareerTrack
           </Link>
           <Link href="/login" className="landing-button">Sign in</Link>
@@ -111,7 +116,7 @@ export default function LandingPage() {
         </section>
 
         <div className="landing-wrap">
-          <div className="landing-cards">
+          <Rise className="landing-cards">
             <section className="landing-sage">
               <ol className="landing-dots" aria-hidden="true">
                 {TRACK_STAGES.map((stage) => <li key={stage} />)}
@@ -130,16 +135,25 @@ export default function LandingPage() {
               <h2 className="font-display">Never miss a follow-up</h2>
               <p>Interviews and two-week reminders come first on your Overview.</p>
             </section>
-          </div>
+          </Rise>
+        </div>
 
+        <Tour />
+
+        <div className="landing-wrap">
+          <MatchSteps />
+          <Rise>
           <section className="landing-private" aria-labelledby="private-title">
             <h2 id="private-title" className="font-display">Private to your account</h2>
             <p>
               Only you can see your jobs, resumes and interviews. Resume text goes to Gemini only when you start a comparison, and you can delete your files at any time.
             </p>
           </section>
+          </Rise>
         </div>
+        <Closing />
       </main>
+      <Footer />
     </div>
   );
 }
